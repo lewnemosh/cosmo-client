@@ -26,7 +26,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -200,6 +200,196 @@ local row2,r2s,nlb,r2c,nst,nsw,nkb=mr(120,"noclip")
 local row3,r3s,elb,r3c,est,esw,ekb=mr(236,"esp")
 local row4,r4s,wlb,r4c,wst,wsw,wkb=mr(352,"speed")
 local row5,r5s,ijb,r5c,ijst,ijsw,ijkb=mr(468,"inf")
+local eOpen,sOpen=false,false
+local eo={ hp=true,ds=true,nm=true }
+local spd=false
+local spdBase,spdVal,spdSet=16,32,false
+local function sgear(parent)
+local b=mk("TextButton",{
+AnchorPoint=V2(1,0.5),Size=UO(30,30),BackgroundColor3=RGB(32,32,32),BorderSizePixel=0,Text="",},parent)
+corner(b,10)
+local bs=stroke(b,C.border)
+local ts={}
+for i=0,7 do
+local a=M.rad(i*45)
+local t=mk("Frame",{
+AnchorPoint=V2(0.5,0.5),Position=U2(0.5,M.cos(a)*9,0.5,M.sin(a)*9),Size=UO(3,6),BackgroundColor3=C.muted,BorderSizePixel=0,Rotation=i*45,},b)
+corner(t,1)
+ts[#ts+1]=t
+end
+local rg=mk("Frame",{
+AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,0),Size=UO(14,14),BackgroundTransparency=1,},b)
+corner(rg,7)
+local rs=stroke(rg,C.muted,2)
+return b,bs,ts,rs
+end
+local egb,egbs,egt,egrs=sgear(sr)
+local sgb,sgbs,sgt,sgrs=sgear(sr)
+local function gset(on,bs,ts,rs)
+bs.Color=on and C.accent or C.border
+rs.Color=on and C.accent or C.muted
+for _,t in ipairs(ts) do
+t.BackgroundColor3=on and C.accent or C.muted
+end
+end
+local em=mk("Frame",{
+Position=U2(0,24,0,0),Size=U2(1,-48,0,112),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},sr)
+corner(em,16)
+stroke(em,C.border)
+local function mkchk(par,y,k,key)
+local b=mk("TextButton",{
+BackgroundTransparency=1,Position=UO(14,y),Size=U2(1,-28,0,30),Text="",},par)
+local bx=mk("Frame",{
+Position=UO(0,5),Size=UO(20,20),BackgroundColor3=C.off,BorderSizePixel=0,},b)
+corner(bx,5)
+local bs=stroke(bx,C.border)
+local ck=mk("TextLabel",{
+BackgroundTransparency=1,Size=U2(1,0,1,0),Font=FB,TextSize=16,TextColor3=C.text,Text="✓",},bx)
+local lb=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(32,0),Size=U2(1,-32,0,30),Font=FM,TextSize=15,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr(k),},b)
+local function up()
+local on=eo[key]
+ck.Visible=on
+bx.BackgroundColor3=on and C.accent or C.off
+bs.Color=on and C.accent or C.border
+end
+b.Activated:Connect(function()
+eo[key]=not eo[key]
+up()
+end)
+up()
+return lb
+end
+local ehl=mkchk(em,8,"shp","hp")
+local edl=mkchk(em,42,"sds","ds")
+local enl=mkchk(em,76,"snm","nm")
+local wm=mk("Frame",{
+Position=U2(0,24,0,0),Size=U2(1,-48,0,88),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},sr)
+corner(wm,16)
+stroke(wm,C.border)
+local slb=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(16,8),Size=U2(1,-110,0,20),Font=FM,TextSize=16,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr("speed"),},wm)
+local svl=mk("TextLabel",{
+BackgroundTransparency=1,AnchorPoint=V2(1,0),Position=U2(1,-16,0,8),Size=UO(84,20),Font=FM,TextSize=16,TextColor3=C.accent,TextXAlignment=TX.Right,Text="32",},wm)
+local trk=mk("TextButton",{
+BackgroundTransparency=1,Position=UO(16,34),Size=U2(1,-32,0,28),Text="",},wm)
+local trb=mk("Frame",{
+AnchorPoint=V2(0,0.5),Position=U2(0,0,0.5,0),Size=U2(1,0,0,8),BackgroundColor3=C.off,BorderSizePixel=0,},trk)
+corner(trb,4)
+local trf=mk("Frame",{
+AnchorPoint=V2(0,0.5),Position=U2(0,0,0.5,0),Size=U2(0,0,0,8),BackgroundColor3=C.accent,BorderSizePixel=0,},trk)
+corner(trf,4)
+local skn=mk("Frame",{
+AnchorPoint=V2(0.5,0.5),Position=U2(0,0,0.5,0),Size=UO(20,20),BackgroundColor3=C.text,BorderSizePixel=0,},trk)
+corner(skn,10)
+local smn=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(16,64),Size=UO(60,16),Font=FT,TextSize=12,TextColor3=C.muted,TextXAlignment=TX.Left,Text="16",},wm)
+local smx=mk("TextLabel",{
+BackgroundTransparency=1,AnchorPoint=V2(1,0),Position=U2(1,-16,0,64),Size=UO(60,16),Font=FT,TextSize=12,TextColor3=C.muted,TextXAlignment=TX.Right,Text="100",},wm)
+local function sldUp()
+local lo=spdBase
+local hi=M.max(100,lo)
+if spdVal<lo then spdVal=lo elseif spdVal>hi then spdVal=hi end
+spdVal=M.floor(spdVal+0.5)
+local f=(spdVal-lo)/M.max(hi-lo,1)
+trf.Size=U2(f,0,0,8)
+skn.Position=U2(f,0,0.5,0)
+svl.Text=tostring(spdVal)
+smn.Text=tostring(lo)
+smx.Text=tostring(hi)
+end
+local function sldSet(x)
+local ax=trk.AbsolutePosition.X
+local aw=trk.AbsoluteSize.X
+local a=M.clamp((x-ax)/M.max(aw,1),0,1)
+local lo=spdBase
+local hi=M.max(100,lo)
+spdVal=M.floor(lo+(hi-lo)*a+0.5)
+spdSet=true
+sldUp()
+if spd then
+local ch=LP.Character
+local h=ch and ch:FindFirstChildOfClass("Humanoid")
+if h then
+h.WalkSpeed=spdVal
+end
+end
+end
+local sdrag=nil
+trk.InputBegan:Connect(function(inp)
+if inp.UserInputType==UT.MouseButton1 or inp.UserInputType==UT.Touch then
+sdrag=inp
+sr.ScrollingEnabled=false
+sldSet(inp.Position.X)
+end
+end)
+UIS.InputChanged:Connect(function(inp)
+if sdrag and inp==sdrag then
+sldSet(inp.Position.X)
+end
+end)
+UIS.InputEnded:Connect(function(inp)
+if inp==sdrag then
+sdrag=nil
+sr.ScrollingEnabled=true
+end
+end)
+local function lay()
+local y=4
+row.Position=U2(0,24,0,y)
+y+=116
+row2.Position=U2(0,24,0,y)
+y+=116
+row3.Position=U2(0,24,0,y)
+egb.Position=U2(1,-114,0,y+52)
+y+=104
+if eOpen then
+y+=6
+em.Position=U2(0,24,0,y)
+em.Visible=true
+y+=112
+else
+em.Visible=false
+end
+y+=12
+row4.Position=U2(0,24,0,y)
+sgb.Position=U2(1,-114,0,y+52)
+y+=104
+if sOpen then
+y+=6
+wm.Position=U2(0,24,0,y)
+wm.Visible=true
+y+=88
+else
+wm.Visible=false
+end
+y+=12
+row5.Position=U2(0,24,0,y)
+sr.CanvasSize=U2(0,0,0,y+112)
+end
+egb.Activated:Connect(function()
+eOpen=not eOpen
+gset(eOpen,egbs,egt,egrs)
+lay()
+end)
+sgb.Activated:Connect(function()
+sOpen=not sOpen
+gset(sOpen,sgbs,sgt,sgrs)
+if sOpen and not spd then
+local ch=LP.Character
+local h=ch and ch:FindFirstChildOfClass("Humanoid")
+if h then
+spdBase=h.WalkSpeed
+end
+if not spdSet then
+spdVal=M.min(100,spdBase*2)
+end
+sldUp()
+end
+lay()
+end)
+sldUp()
+lay()
 local pl=mk("Frame",{
 Position=U2(0,24,0,104),Size=U2(1,-48,0,64),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},mn)
 corner(pl,32)
@@ -342,7 +532,6 @@ M.clamp(stp.X.Offset+d.X,0,M.max(0,v.X-dsz.X)),M.clamp(stp.Y.Offset+d.Y,0,M.max(
 end)
 local SP=55
 local flg,fcn,jmu,ctr=false,nil,0,nil
-local spd=false
 local inj=false
 local function gct()
 if ctr then
@@ -513,7 +702,9 @@ if spd then
 T.spawn(function()
 local h=ch:WaitForChild("Humanoid",5)
 if h and spd then
-h.WalkSpeed*=2
+spdBase=h.WalkSpeed
+sldUp()
+h.WalkSpeed=spdVal
 end
 end)
 end
@@ -562,14 +753,18 @@ else
 snc()
 end
 end
-local esp,eid,ebx=false,0,{}
+local esp,eid,ebx,etg=false,0,{},{}
 local function sesp()
 esp=false
 eid+=1
 for _,b in pairs(ebx) do
 b:Destroy()
 end
+for _,g in pairs(etg) do
+g:Destroy()
+end
 ebx={}
+etg={}
 end
 local function setsp(v)
 esp=v
@@ -581,6 +776,8 @@ eid+=1
 local id=eid
 T.spawn(function()
 while esp and id==eid do
+local lch=LP.Character
+local lhrp=lch and lch:FindFirstChild("HumanoidRootPart")
 for _,p in ipairs(Players:GetPlayers()) do
 if p~=LP then
 local ch=p.Character
@@ -593,12 +790,52 @@ end
 b=mk("Highlight",{ Adornee=ch,OutlineColor=Color3.new(1,1,1),FillTransparency=1,OutlineTransparency=0,DepthMode=Enum.HighlightDepthMode.AlwaysOnTop },ch)
 ebx[p]=b
 end
+local hrp=ch:FindFirstChild("HumanoidRootPart")
+if hrp then
+local g=etg[p]
+if not g or g.Parent~=ch or g.Adornee~=hrp then
+if g then
+g:Destroy()
+end
+g=mk("BillboardGui",{
+Adornee=hrp,AlwaysOnTop=true,MaxDistance=1000,Size=UO(200,64),StudsOffset=V3(0,3,0),Enabled=false,},ch)
+mk("TextLabel",{
+Name="L",BackgroundTransparency=1,Size=U2(1,0,1,0),Font=FM,TextSize=16,TextColor3=Color3.new(1,1,1),TextStrokeTransparency=0.2,TextStrokeColor3=Color3.new(0,0,0),Text="",},g)
+etg[p]=g
+end
+local lines={}
+if eo.nm then
+lines[#lines+1]=p.DisplayName
+end
+local hum=ch:FindFirstChildOfClass("Humanoid")
+if eo.hp and hum then
+lines[#lines+1]=M.floor(hum.Health+0.5).." "..tr("hp")
+end
+if eo.ds and lhrp then
+lines[#lines+1]=M.floor((hrp.Position-lhrp.Position).Magnitude+0.5).." "..tr("mtr")
+end
+local tl=g:FindFirstChild("L")
+if #lines>0 then
+g.Enabled=true
+if tl then
+tl.Text=table.concat(lines,"\n")
+end
+else
+g.Enabled=false
+end
+end
 end
 end
 end
 for p,b in pairs(ebx) do
 if not b.Parent then
 ebx[p]=nil
+end
+end
+for p,g in pairs(etg) do
+if not g.Parent then
+g:Destroy()
+etg[p]=nil
 end
 end
 T.wait(0.2)
@@ -609,15 +846,29 @@ local function sps(v)
 spd=v
 local ch=LP.Character
 local hum=ch and ch:FindFirstChildOfClass("Humanoid")
+if v then
 if hum then
-hum.WalkSpeed=v and hum.WalkSpeed*2 or hum.WalkSpeed/2
-elseif v and ch then
+spdBase=hum.WalkSpeed
+if not spdSet then
+spdVal=M.min(100,spdBase*2)
+end
+sldUp()
+hum.WalkSpeed=spdVal
+elseif ch then
 T.spawn(function()
 local h=ch:WaitForChild("Humanoid",5)
 if h and spd then
-h.WalkSpeed*=2
+spdBase=h.WalkSpeed
+if not spdSet then
+spdVal=M.min(100,spdBase*2)
+end
+sldUp()
+h.WalkSpeed=spdVal
 end
 end)
+end
+elseif hum and spdBase then
+hum.WalkSpeed=spdBase
 end
 end
 local vw="home"
@@ -666,6 +917,10 @@ nlb.Text=tr("noclip")
 elb.Text=tr("esp")
 wlb.Text=tr("speed")
 ijb.Text=tr("inf")
+slb.Text=tr("speed")
+ehl.Text=tr("shp")
+edl.Text=tr("sds")
+enl.Text=tr("snm")
 sts.Text=flg and tr("on") or tr("off")
 nst.Text=ncp and tr("on") or tr("off")
 est.Text=esp and tr("on") or tr("off")
