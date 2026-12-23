@@ -52,7 +52,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },jmp={ en="Jump Circle",ru="Круг прыжка" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },trc={ en="Tracers",ru="Трейсеры" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },scan={ en="Scanner",ru="Сканер" },jmp={ en="Jump Circle",ru="Круг прыжка" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },trc={ en="Tracers",ru="Трейсеры" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -290,11 +290,11 @@ BackgroundTransparency=1,Position=UO(20,10),Size=U2(1,-40,0,20),Font=FM,TextSize
 local trw=mk("Frame",{
 AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,36),Size=U2(1,-20,0,40),BackgroundTransparency=1,},AU.cm)
 mk("UISizeConstraint",{ MaxSize=V2(350,40) },trw)
-for i,k in ipairs({"cubes","ring","wings"}) do
+for i,k in ipairs({"cubes","ring","wings","scan"}) do
 local key=k
 local on=key=="cubes"
 local cell=mk("TextButton",{
-BackgroundColor3=on and C.sel or C.surf,BorderSizePixel=0,Position=U2((i-1)/3,(i-1)*2,0,0),Size=U2(1/3,-4,1,0),Text="",AutoButtonColor=false,},trw)
+BackgroundColor3=on and C.sel or C.surf,BorderSizePixel=0,Position=U2((i-1)/4,(i-1)*2,0,0),Size=U2(1/4,-4,1,0),Text="",AutoButtonColor=false,},trw)
 corner(cell,12)
 local ts=stroke(cell,on and C.accent or C.border)
 local lb=mk("TextLabel",{
@@ -304,8 +304,10 @@ if key=="cubes" then
 AU.cub=lb
 elseif key=="ring" then
 AU.rng=lb
-else
+elseif key=="wings" then
 AU.wng=lb
+else
+AU.scn=lb
 end
 cell.Activated:Connect(function()
 AU.skind(key)
@@ -1342,6 +1344,38 @@ end
 end
 return
 end
+if AU.kind=="scan" then
+local c=AU.cfg
+local h=c.h
+local s=0.5-0.5*M.cos(now*c.sp)
+local yb,yt=c.y0,c.y0+h
+for i,p in ipairs(AU.parts) do
+local d=c[i]
+local fy=d.dir>0 and yb+h*s or yt-h*s
+if d.k=="front" then
+p.CFrame=CFrame.new(hrp.Position+V3(0,fy,0))*CFrame.Angles(0,0,M.pi/2)
+if p.Transparency~=0.18 then
+p.Transparency=0.18
+end
+else
+local lo,hi=yb,fy
+if d.dir<0 then
+lo,hi=fy,yt
+end
+local hh=M.max(0.06,hi-lo)
+p.Size=V3(hh,6.4,6.4)
+p.CFrame=CFrame.new(hrp.Position+V3(0,(lo+hi)*0.5,0))*CFrame.Angles(0,0,M.pi/2)
+if p.Transparency~=0.78 then
+p.Transparency=0.78
+end
+end
+local l=AU.lights[i]
+if l and not l.Enabled then
+l.Enabled=true
+end
+end
+return
+end
 for i,p in ipairs(AU.parts) do
 local c=AU.cfg[i]
 local a=now*c.sp+c.ph
@@ -1509,6 +1543,38 @@ end
 p.Parent=workspace
 AU.parts[i]=p
 end
+elseif AU.kind=="scan" then
+AU.cfg={ h=6.4,y0=-3.2,sp=1.5 }
+for i=1,4 do
+local front=i>2
+local dir=i%2==1 and 1 or -1
+local p=Instance.new("Part")
+p.Name="CMAura"
+p.Shape=Enum.PartType.Cylinder
+p.Size=front and V3(0.14,6.8,6.8) or V3(0.06,6.4,6.4)
+p.Anchored=true
+p.CanCollide=false
+p.CanTouch=false
+p.CanQuery=false
+p.CastShadow=false
+p.Material=Enum.Material.Neon
+p.Color=auc
+p.Transparency=front and 0.18 or 0.78
+p.TopSurface=Enum.SurfaceType.Smooth
+p.BottomSurface=Enum.SurfaceType.Smooth
+if front then
+local l=Instance.new("PointLight")
+l.Color=auc
+l.Brightness=3
+l.Range=11
+l.Shadows=false
+l.Parent=p
+AU.lights[i]=l
+end
+p.Parent=workspace
+AU.parts[i]=p
+AU.cfg[i]={ k=front and "front" or "fill",dir=dir }
+end
 else
 local cfg={
 { r=4.4,y=0.8,sp=1.35,ph=0.2,h=0.7 },
@@ -1572,7 +1638,7 @@ d.l.TextColor3=on and C.accent or C.muted
 end
 end
 AU.skind=function(k)
-if k~="cubes" and k~="ring" and k~="wings" then
+if k~="cubes" and k~="ring" and k~="wings" and k~="scan" then
 return
 end
 if AU.kind==k then
@@ -1836,6 +1902,7 @@ AU.tl.Text=tr("atp")
 AU.cub.Text=tr("cubes")
 AU.rng.Text=tr("ring")
 AU.wng.Text=tr("wings")
+AU.scn.Text=tr("scan")
 AU.cl.Text=tr("clr")
 JC.lb.Text=tr("jmp")
 JC.cl.Text=tr("clr")
