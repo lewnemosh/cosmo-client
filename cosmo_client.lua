@@ -563,14 +563,13 @@ while esp and id==eid do
 for _,p in ipairs(Players:GetPlayers()) do
 if p~=LP then
 local ch=p.Character
-local hrp=ch and ch:FindFirstChild("HumanoidRootPart")
-if hrp then
+if ch then
 local b=ebx[p]
-if not b or b.Parent~=hrp then
+if not b or b.Parent~=ch then
 if b then
 b:Destroy()
 end
-b=mk("BoxHandleAdornment",{ Adornee=hrp,Size=hrp.Size+V3(0.2,0.2,0.2),Color3=Color3.new(1,1,1),Transparency=0.4,AlwaysOnTop=true,ZIndex=5 },hrp)
+b=mk("Highlight",{ Adornee=ch,OutlineColor=Color3.new(1,1,1),FillTransparency=1,OutlineTransparency=0,DepthMode=Enum.HighlightDepthMode.AlwaysOnTop },ch)
 ebx[p]=b
 end
 end
