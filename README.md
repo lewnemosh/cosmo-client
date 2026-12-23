@@ -1,0 +1,24 @@
+# Cosmo Client
+
+GUI-скрипт для Roblox (Delta Executor): перетаскиваемая кнопка `menu`, панель с блюром, вкладка `Cheats` с `Fly`, настройки языка EN/RU, приветствие и копирование Discord-ссылки.
+
+## Запуск в Delta
+
+Вставь в Delta этот загрузчик:
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/lewnemosh/cosmo-client/main/cosmo_client.lua"))()
+```
+
+Или с запасной ссылкой (если raw GitHub недоступен):
+
+```lua
+local ok,s=pcall(function() return game:HttpGet("https://raw.githubusercontent.com/lewnemosh/cosmo-client/main/cosmo_client.lua") end)
+if not ok or not s or s=="" then s=game:HttpGet("https://cdn.jsdelivr.net/gh/lewnemosh/cosmo-client@main/cosmo_client.lua") end
+loadstring(s)()
+```
+
+## Файлы
+
+- `cosmo_client.lua` — полный скрипт.
+- `loader.lua` — короткий загрузчик.
