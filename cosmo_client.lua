@@ -24,6 +24,7 @@ top=RGB(26,26,26),deep=RGB(22,22,22),surf=RGB(30,30,30),ctrl=RGB(32,32,32),borde
 local THU={ key="black",dots={} }
 local AU={ on=false,open=false,kind="cubes",col="black",parts={},lights={},cfg={},dots={},tbs={} }
 local JC={ on=false,open=false,col="black",rings={},dots={} }
+local HD={ on=false,lock=false,act=nil,mvd=false,tap=-1,acc=0,frames=0,w=104,h=44 }
 local function thmix(a,b,t)
 return RGB(M.floor(a.R*255*(1-t)+b.R*255*t+0.5),M.floor(a.G*255*(1-t)+b.G*255*t+0.5),M.floor(a.B*255*(1-t)+b.B*255*t+0.5))
 end
@@ -52,7 +53,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },scan={ en="Scanner",ru="Сканер" },jmp={ en="Jump Circle",ru="Круг прыжка" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },trc={ en="Tracers",ru="Трейсеры" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },scan={ en="Scanner",ru="Сканер" },hud={ en="HUD",ru="HUD" },fps={ en="FPS",ru="ФПС" },hdh={ en="Drag to move, double-tap to lock",ru="Перетащи, двойное нажатие — закрепить" },hdk={ en="Position locked, double-tap to unlock",ru="Позиция закреплена, двойное нажатие — открепить" },jmp={ en="Jump Circle",ru="Круг прыжка" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },trc={ en="Tracers",ru="Трейсеры" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -180,6 +181,10 @@ AU.vtb=mk("TextButton",{
 Position=U2(0,12,0,100),Size=U2(1,-24,0,40),BackgroundColor3=C.surf,BorderSizePixel=0,Font=FM,TextSize=16,TextColor3=C.text,Text=tr("visuals"),},sd)
 corner(AU.vtb,12)
 AU.vts=stroke(AU.vtb,C.border)
+HD.tb=mk("TextButton",{
+Position=U2(0,12,0,144),Size=U2(1,-24,0,40),BackgroundColor3=C.surf,BorderSizePixel=0,Font=FM,TextSize=16,TextColor3=C.text,Text=tr("hud"),},sd)
+corner(HD.tb,12)
+HD.ts=stroke(HD.tb,C.border)
 local avf=mk("Frame",{
 AnchorPoint=V2(0,1),Position=U2(0,20,1,-20),Size=UO(64,64),BackgroundColor3=C.surf,BorderSizePixel=0,},sd)
 mk("UICorner",{ CornerRadius=UDim.new(1,0) },avf)
@@ -232,6 +237,117 @@ local row4,r4s,wlb,r4c,wst,wsw,wkb=mr(352,"speed")
 local row5,r5s,ijb,r5c,ijst,ijsw,ijkb=mr(468,"inf")
 AU.r,AU.rs,AU.lb,AU.sc,AU.st,AU.sw,AU.kn=mr(4,"aura",AU.vsr)
 JC.r,JC.rs,JC.lb,JC.sc,JC.st,JC.sw,JC.kn=mr(116,"jmp",AU.vsr)
+HD.vr=mk("Frame",{
+Position=UO(0,80),Size=U2(1,0,1,-92),BackgroundTransparency=1,Visible=false,},mn)
+HD.r,HD.rs,HD.lb,HD.sc,HD.st,HD.sw,HD.kn=mr(4,"fps",HD.vr)
+HD.hint=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(20,116),Size=U2(1,-64,0,44),Font=FT,TextSize=13,TextColor3=C.muted,TextXAlignment=TX.Left,TextWrapped=true,Text=tr("hdh"),},HD.vr)
+HD.fw=mk("TextButton",{
+Name="CMFpsWindow",AnchorPoint=V2(0,0),Position=UO(24,24),Size=UO(104,44),BackgroundColor3=C.deep,BackgroundTransparency=0.35,BorderSizePixel=0,Text="",AutoButtonColor=false,Visible=false,ZIndex=6,},gui)
+corner(HD.fw,12)
+HD.fs=stroke(HD.fw,C.border)
+HD.fw:SetAttribute("CMLocked",false)
+HD.fsc=mk("UIScale",{ Scale=1 },HD.fw)
+HD.val=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(12,4),Size=UO(46,36),Font=FB,TextSize=20,TextColor3=C.text,TextXAlignment=TX.Left,Text="0",},HD.fw)
+HD.unit=mk("TextLabel",{
+BackgroundTransparency=1,AnchorPoint=V2(1,0),Position=U2(1,-10,0,4),Size=UO(34,36),Font=FM,TextSize=12,TextColor3=C.accent,TextXAlignment=TX.Right,Text=tr("fps"),},HD.fw)
+HD.hup=function()
+HD.hint.Text=tr(HD.lock and "hdk" or "hdh")
+end
+HD.tick=function(dt)
+if not HD.on then
+return
+end
+if dt and dt>0 then
+HD.acc=HD.acc+dt
+HD.frames=HD.frames+1
+end
+if HD.acc>=0.25 then
+HD.val.Text=tostring(M.floor(HD.frames/HD.acc+0.5))
+HD.acc,HD.frames=0,0
+end
+end
+HD.set=function(v)
+HD.on=v
+HD.fw.Visible=v
+HD.tap=-1
+HD.act=nil
+if v then
+HD.acc,HD.frames=0,0
+HD.val.Text="0"
+if HD.conn then
+HD.conn:Disconnect()
+end
+HD.conn=Run.RenderStepped:Connect(HD.tick)
+else
+if HD.conn then
+HD.conn:Disconnect()
+HD.conn=nil
+end
+end
+end
+HD.hup()
+HD.fw.InputBegan:Connect(function(input)
+if input.UserInputType~=UT.MouseButton1 and input.UserInputType~=UT.Touch then
+return
+end
+if HD.act then
+return
+end
+HD.act=input
+HD.mvd=false
+HD.sx,HD.sy=input.Position.X,input.Position.Y
+HD.px,HD.py=HD.fw.Position.X.Offset,HD.fw.Position.Y.Offset
+local a=HD.fw.AbsoluteSize
+HD.dw,HD.dh=a.X,a.Y
+input.Changed:Connect(function()
+if input.UserInputState~=Enum.UserInputState.End or HD.act~=input then
+return
+end
+HD.act=nil
+if HD.mvd then
+HD.tap=-1
+return
+end
+local now=os.clock()
+if now-HD.tap<=0.4 then
+HD.tap=-1
+HD.lock=not HD.lock
+HD.fs.Color=HD.lock and C.accent or C.border
+HD.fs.Thickness=HD.lock and 2 or 1
+HD.fw:SetAttribute("CMLocked",HD.lock)
+HD.hup()
+else
+HD.tap=now
+end
+end)
+end)
+UIS.InputChanged:Connect(function(input)
+if not HD.act or HD.lock then
+return
+end
+if HD.act.UserInputType==UT.Touch then
+if input~=HD.act then
+return
+end
+elseif input.UserInputType~=UT.MouseMovement then
+return
+end
+local dx=input.Position.X-HD.sx
+local dy=input.Position.Y-HD.sy
+if not HD.mvd and M.sqrt(dx*dx+dy*dy)>M.max(6,6*scl) then
+HD.mvd=true
+end
+if not HD.mvd then
+return
+end
+local v=vp()
+HD.fw.Position=UO(
+M.clamp(HD.px+dx,0,M.max(0,v.X-HD.dw)),
+M.clamp(HD.py+dy,0,M.max(0,v.Y-HD.dh))
+)
+end)
 local eOpen,sOpen=false,false
 local eo={ hp=true,ds=true,nm=true,tr=true,trc={} }
 local spd=false
@@ -1852,11 +1968,13 @@ vw=v
 local ch=v=="cheats"
 local st=v=="settings"
 local vs=v=="visuals"
+local hd=v=="hud"
 sr.Visible=ch
 AU.vsr.Visible=vs
+HD.vr.Visible=hd
 pl.Visible=st
 THU.tpl.Visible=st
-hm.Visible=not ch and not st and not vs
+hm.Visible=not ch and not st and not vs and not hd
 if ch then
 r1c.Scale=0.92
 TH.r1=anim(TH.r1,r1c,0.2,E.Back,D.Out,{ Scale=1 })
@@ -1876,6 +1994,9 @@ TH.pt=anim(TH.pt,THU.tsc,0.2,E.Back,D.Out,{ Scale=1 })
 elseif vs then
 AU.sc.Scale=0.92
 TH.ar=anim(TH.ar,AU.sc,0.2,E.Back,D.Out,{ Scale=1 })
+elseif hd then
+HD.sc.Scale=0.92
+TH.hd=anim(TH.hd,HD.sc,0.2,E.Back,D.Out,{ Scale=1 })
 else
 hsc.Scale=0.92
 TH.hm=anim(TH.hm,hsc,0.22,E.Back,D.Out,{ Scale=1 })
@@ -1884,6 +2005,8 @@ Tw:Create(ctb,TI(0.18),{ BackgroundColor3=ch and C.sel or C.surf,TextColor3=ch a
 Tw:Create(cts,TI(0.18),{ Color=ch and C.accent or C.border }):Play()
 Tw:Create(AU.vtb,TI(0.18),{ BackgroundColor3=vs and C.sel or C.surf,TextColor3=vs and C.accent or C.text }):Play()
 Tw:Create(AU.vts,TI(0.18),{ Color=vs and C.accent or C.border }):Play()
+Tw:Create(HD.tb,TI(0.18),{ BackgroundColor3=hd and C.sel or C.surf,TextColor3=hd and C.accent or C.text }):Play()
+Tw:Create(HD.ts,TI(0.18),{ Color=hd and C.accent or C.border }):Play()
 gcol(st and C.accent or C.muted)
 end
 local function slg(l)
@@ -1904,6 +2027,11 @@ AU.rng.Text=tr("ring")
 AU.wng.Text=tr("wings")
 AU.scn.Text=tr("scan")
 AU.cl.Text=tr("clr")
+HD.tb.Text=tr("hud")
+HD.lb.Text=tr("fps")
+HD.unit.Text=tr("fps")
+HD.st.Text=HD.on and tr("on") or tr("off")
+HD.hup()
 JC.lb.Text=tr("jmp")
 JC.cl.Text=tr("clr")
 ecl.slb.Text=tr("speed")
@@ -1932,6 +2060,9 @@ svw(vw=="cheats" and "home" or "cheats")
 end)
 AU.vtb.Activated:Connect(function()
 svw(vw=="visuals" and "home" or "visuals")
+end)
+HD.tb.Activated:Connect(function()
+svw(vw=="hud" and "home" or "hud")
 end)
 gbt.Activated:Connect(function()
 gsc.Scale=0.85
@@ -2012,6 +2143,13 @@ AU.r.Activated:Connect(function()
 setAura(not AU.on)
 u6()
 end)
+local function u7()
+upd(HD.kn,HD.sw,HD.rs,HD.st,HD.on)
+end
+HD.r.Activated:Connect(function()
+HD.set(not HD.on)
+u7()
+end)
 JC.r.Activated:Connect(function()
 JC.set(not JC.on)
 upd(JC.kn,JC.sw,JC.rs,JC.st,JC.on)
@@ -2024,6 +2162,13 @@ local function asc()
 scl=csc()
 bsc.Scale=scl
 psl.Scale=scl
+HD.fsc.Scale=scl
+local v=vp()
+local fp=HD.fw.Position
+HD.fw.Position=UO(
+M.floor(M.clamp(fp.X.Offset,0,M.max(0,v.X-HD.w*scl))),
+M.floor(M.clamp(fp.Y.Offset,0,M.max(0,v.Y-HD.h*scl)))
+)
 local p=btn.Position
 local nx,ny=clb(p.X.Offset,p.Y.Offset)
 btn.Position=UO(M.floor(nx),M.floor(ny))
@@ -2056,6 +2201,7 @@ sps(false)
 end
 setAura(false)
 JC.set(false)
+HD.set(false)
 pcall(sbr,false)
 if gui and gui.Parent then
 gui:Destroy()
