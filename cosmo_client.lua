@@ -26,7 +26,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -142,7 +142,7 @@ Position=U2(0.21,0,0,0),Size=U2(0,1,1,0),BackgroundColor3=C.border,BackgroundTra
 local mn=mk("Frame",{
 Position=U2(0.21,0,0,0),Size=U2(0.79,0,1,0),BackgroundTransparency=1,},pnl)
 local sr=mk("ScrollingFrame",{
-Position=UO(0,80),Size=U2(1,0,1,-92),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=U2(0,0,0,460),ScrollBarThickness=4,ScrollBarImageColor3=C.accent,ClipsDescendants=true,Visible=false,},mn)
+Position=UO(0,80),Size=U2(1,0,1,-92),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=U2(0,0,0,580),ScrollBarThickness=4,ScrollBarImageColor3=C.accent,ClipsDescendants=true,Visible=false,},mn)
 mk("TextLabel",{
 BackgroundTransparency=1,Position=U2(0,14,0,14),Size=U2(1,-28,0,26),Font=FB,TextSize=22,TextScaled=true,TextColor3=C.text,TextXAlignment=TX.Left,RichText=true,Text='<font color="#4589FF">Cosmo</font> Client',},sd)
 local ctb=mk("TextButton",{
@@ -199,6 +199,7 @@ local row,r1s,flb,r1c,sts,sw,knob=mr(4,"fly")
 local row2,r2s,nlb,r2c,nst,nsw,nkb=mr(120,"noclip")
 local row3,r3s,elb,r3c,est,esw,ekb=mr(236,"esp")
 local row4,r4s,wlb,r4c,wst,wsw,wkb=mr(352,"speed")
+local row5,r5s,ijb,r5c,ijst,ijsw,ijkb=mr(468,"inf")
 local pl=mk("Frame",{
 Position=U2(0,24,0,104),Size=U2(1,-48,0,64),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},mn)
 corner(pl,32)
@@ -221,7 +222,7 @@ BackgroundTransparency=1,AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,32),Size=
 local op=false
 local E=Enum.EasingStyle
 local D=Enum.EasingDirection
-local tPanel,tOver,tBlur,tBtn,tGear,tThumb,tPill,tRow,tHome,tRow2,tRow3,tRow4
+local tPanel,tOver,tBlur,tBtn,tGear,tThumb,tPill,tRow,tHome,tRow2,tRow3,tRow4,tRow5
 local function anim(old,obj,time,style,dir,props)
 if old then
 old:Cancel()
@@ -342,6 +343,7 @@ end)
 local SP=55
 local flg,fcn,jmu,ctr=false,nil,0,nil
 local spd=false
+local inj=false
 local function gct()
 if ctr then
 return ctr
@@ -471,6 +473,12 @@ end
 UIS.JumpRequest:Connect(function()
 if flg then
 jmu=os.clock()+0.25
+elseif inj then
+local ch=LP.Character
+local h=ch and ch:FindFirstChildOfClass("Humanoid")
+if h then
+h:ChangeState(Enum.HumanoidStateType.Jumping)
+end
 end
 end)
 local function efy(ch)
@@ -635,6 +643,8 @@ r3c.Scale=0.92
 tRow3=anim(tRow3,r3c,0.2,E.Back,D.Out,{ Scale=1 })
 r4c.Scale=0.92
 tRow4=anim(tRow4,r4c,0.2,E.Back,D.Out,{ Scale=1 })
+r5c.Scale=0.92
+tRow5=anim(tRow5,r5c,0.2,E.Back,D.Out,{ Scale=1 })
 elseif st then
 psc.Scale=0.92
 tPill=anim(tPill,psc,0.2,E.Back,D.Out,{ Scale=1 })
@@ -655,10 +665,12 @@ flb.Text=tr("fly")
 nlb.Text=tr("noclip")
 elb.Text=tr("esp")
 wlb.Text=tr("speed")
+ijb.Text=tr("inf")
 sts.Text=flg and tr("on") or tr("off")
 nst.Text=ncp and tr("on") or tr("off")
 est.Text=esp and tr("on") or tr("off")
 wst.Text=spd and tr("on") or tr("off")
+ijst.Text=inj and tr("on") or tr("off")
 msl.Text=tr("msg")
 lnk.Text=URL
 ebn.TextColor3=en and C.text or C.muted
@@ -734,6 +746,13 @@ row4.Activated:Connect(function()
 sps(not spd)
 u4()
 end)
+local function u5()
+upd(ijkb,ijsw,r5s,ijst,inj)
+end
+row5.Activated:Connect(function()
+inj=not inj
+u5()
+end)
 local function clb(x,y)
 local v=vp()
 return M.clamp(x,0,M.max(0,v.X-BW*scl)),M.clamp(y,0,M.max(0,v.Y-BH*scl))
@@ -761,6 +780,7 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(asc)
 end)
 _G.__CMCleanup=function()
 flg=false
+inj=false
 spf()
 ncp=false
 snc()
