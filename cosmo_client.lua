@@ -22,7 +22,7 @@ end
 local C={
 top=RGB(26,26,26),deep=RGB(22,22,22),surf=RGB(30,30,30),ctrl=RGB(32,32,32),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),sel=RGB(34,46,72),}
 local THU={ key="black",dots={} }
-local AU={ on=false,open=false,col="blue",parts={},lights={},cfg={},dots={} }
+local AU={ on=false,open=false,kind="cubes",col="black",parts={},lights={},cfg={},dots={},tbs={} }
 local function thmix(a,b,t)
 return RGB(M.floor(a.R*255*(1-t)+b.R*255*t+0.5),M.floor(a.G*255*(1-t)+b.G*255*t+0.5),M.floor(a.B*255*(1-t)+b.B*255*t+0.5))
 end
@@ -51,7 +51,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -269,24 +269,48 @@ AU.ge.Activated:Connect(function()
 AU.open=not AU.open
 gset(AU.open,AU.gsb,AU.gts,AU.gsr)
 AU.cm.Visible=AU.open
-AU.vsr.CanvasSize=U2(0,0,0,AU.open and 218 or 116)
+AU.vsr.CanvasSize=U2(0,0,0,AU.open and 302 or 116)
 end)
 AU.cinit=function()
 AU.cm=mk("Frame",{
-Position=U2(0,24,0,114),Size=U2(1,-48,0,92),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},AU.vsr)
+Position=U2(0,24,0,114),Size=U2(1,-48,0,176),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},AU.vsr)
 corner(AU.cm,16)
 stroke(AU.cm,C.border)
+AU.tl=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(20,10),Size=U2(1,-40,0,20),Font=FM,TextSize=15,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr("atp"),},AU.cm)
+local trw=mk("Frame",{
+AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,36),Size=U2(1,-20,0,40),BackgroundTransparency=1,},AU.cm)
+mk("UISizeConstraint",{ MaxSize=V2(350,40) },trw)
+for i,k in ipairs({"cubes","ring"}) do
+local key=k
+local on=key=="cubes"
+local cell=mk("TextButton",{
+BackgroundColor3=on and C.sel or C.surf,BorderSizePixel=0,Position=i==1 and U2(0,0,0,0) or U2(0.5,4,0,0),Size=U2(0.5,-4,1,0),Text="",AutoButtonColor=false,},trw)
+corner(cell,12)
+local ts=stroke(cell,on and C.accent or C.border)
+local lb=mk("TextLabel",{
+BackgroundTransparency=1,Size=U2(1,0,1,0),Font=FM,TextSize=15,TextColor3=on and C.accent or C.muted,Text=tr(key),},cell)
+table.insert(AU.tbs,{ k=key,b=cell,s=ts,l=lb })
+if key=="cubes" then
+AU.cub=lb
+else
+AU.rng=lb
+end
+cell.Activated:Connect(function()
+AU.skind(key)
+end)
+end
 AU.cl=mk("TextLabel",{
-BackgroundTransparency=1,Position=UO(20,10),Size=U2(1,-40,0,20),Font=FM,TextSize=15,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr("clr"),},AU.cm)
+BackgroundTransparency=1,Position=UO(20,88),Size=U2(1,-40,0,20),Font=FM,TextSize=15,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr("clr"),},AU.cm)
 local cr=mk("Frame",{
-AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,36),Size=U2(1,-20,0,48),BackgroundTransparency=1,},AU.cm)
+AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,114),Size=U2(1,-20,0,48),BackgroundTransparency=1,},AU.cm)
 mk("UISizeConstraint",{ MaxSize=V2(350,48) },cr)
 for i,k in ipairs({"red","orange","yellow","green","cyan","blue","purple","white","black"}) do
 local key=k
 local p=THP[key]
 local cell=mk("TextButton",{
 BackgroundTransparency=1,Position=U2((i-1)/9,0,0,0),Size=U2(1/9,0,1,0),Text="",AutoButtonColor=false,},cr)
-local on=key=="blue"
+local on=key=="black"
 local dot=mk("Frame",{
 AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,0),Size=UO(on and 29 or 26,on and 29 or 26),BackgroundColor3=p.dot,BorderSizePixel=0,BackgroundTransparency=on and 0 or 0.12,},cell)
 dot:SetAttribute("CMDot",true)
@@ -1032,7 +1056,7 @@ hum.WalkSpeed=spdBase
 end
 end
 AU.getc=function()
-local p=THP[AU.col] or THP.blue
+local p=THP[AU.col] or THP.black
 return p.dot
 end
 local function auUpd()
@@ -1051,6 +1075,26 @@ end
 return
 end
 local now=os.clock()
+if AU.kind=="ring" then
+local c=AU.cfg
+local spin=now*c.spin
+local tiltX=c.tx+M.sin(now*0.75)*0.09
+local tiltZ=c.tz+M.cos(now*0.61)*0.07
+local yy=c.y+M.sin(now*1.2)*0.12
+local grp=CFrame.new(hrp.Position+V3(0,yy,0))*CFrame.Angles(0,spin,0)*CFrame.Angles(tiltX,0,tiltZ)
+for i,p in ipairs(AU.parts) do
+local a=(i-1)*c.step
+p.CFrame=grp*CFrame.new(M.cos(a)*c.r,0,M.sin(a)*c.r)*CFrame.Angles(0,-a,0)
+if p.Transparency~=0.18 then
+p.Transparency=0.18
+end
+local l=AU.lights[i]
+if l and not l.Enabled then
+l.Enabled=true
+end
+end
+return
+end
 for i,p in ipairs(AU.parts) do
 local c=AU.cfg[i]
 local a=now*c.sp+c.ph
@@ -1102,6 +1146,37 @@ end
 AU.parts={}
 AU.lights={}
 AU.cfg={}
+local auc=AU.getc()
+if AU.kind=="ring" then
+local n,r=24,4.2
+AU.cfg={ r=r,step=2*M.pi/n,spin=1.25,tx=M.rad(24),tz=M.rad(10),y=0 }
+for i=1,n do
+local p=Instance.new("Part")
+p.Name="CMAura"
+p.Size=V3(0.22,0.22,1.16)
+p.Anchored=true
+p.CanCollide=false
+p.CanTouch=false
+p.CanQuery=false
+p.CastShadow=false
+p.Material=Enum.Material.Neon
+p.Color=auc
+p.Transparency=0.18
+p.TopSurface=Enum.SurfaceType.Smooth
+p.BottomSurface=Enum.SurfaceType.Smooth
+if (i-1)%4==0 then
+local l=Instance.new("PointLight")
+l.Color=auc
+l.Brightness=3
+l.Range=11
+l.Shadows=false
+l.Parent=p
+AU.lights[i]=l
+end
+p.Parent=workspace
+AU.parts[i]=p
+end
+else
 local cfg={
 { r=4.4,y=0.8,sp=1.35,ph=0.2,h=0.7 },
 { r=5.1,y=-0.6,sp=-1.1,ph=1.4,h=0.6 },
@@ -1110,7 +1185,6 @@ local cfg={
 { r=4.7,y=-1.6,sp=1.2,ph=4.9,h=0.5 },
 { r=4.9,y=1.8,sp=-1.45,ph=5.7,h=0.7 },
 }
-local auc=AU.getc()
 for i,c in ipairs(cfg) do
 local p=Instance.new("Part")
 p.Name="CMAura"
@@ -1136,6 +1210,7 @@ AU.parts[i]=p
 AU.lights[i]=l
 AU.cfg[i]=c
 end
+end
 if AU.conn then
 AU.conn:Disconnect()
 end
@@ -1153,6 +1228,28 @@ end
 AU.parts={}
 AU.lights={}
 AU.cfg={}
+end
+end
+AU.ust=function()
+for _,d in ipairs(AU.tbs) do
+local on=d.k==AU.kind
+d.b.BackgroundColor3=on and C.sel or C.surf
+d.s.Color=on and C.accent or C.border
+d.l.TextColor3=on and C.accent or C.muted
+end
+end
+AU.skind=function(k)
+if k~="cubes" and k~="ring" then
+return
+end
+if AU.kind==k then
+return
+end
+AU.kind=k
+AU.ust()
+if AU.on then
+setAura(false)
+setAura(true)
 end
 end
 local vw="home"
@@ -1213,6 +1310,9 @@ elb.Text=tr("esp")
 wlb.Text=tr("speed")
 ijb.Text=tr("inf")
 AU.lb.Text=tr("aura")
+AU.tl.Text=tr("atp")
+AU.cub.Text=tr("cubes")
+AU.rng.Text=tr("ring")
 AU.cl.Text=tr("clr")
 ecl.slb.Text=tr("speed")
 ecl.hp.Text=tr("shp")
