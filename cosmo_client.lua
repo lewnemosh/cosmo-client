@@ -25,7 +25,7 @@ local FONT_M=Enum.Font.GothamMedium
 local FONT_B=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },noclip={ en="Noclip",ru="Ноклип" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -182,21 +182,26 @@ local closeBtn=mk("TextButton",{
 AnchorPoint=V2(1,0.5),Position=U2(1,-14,0,32),Size=UO(44,44),BackgroundTransparency=1,Text="×",Font=FONT_M,TextSize=26,TextColor3=C.muted,},main)
 mk("Frame",{
 Position=U2(0,24,0,64),Size=U2(1,-48,0,1),BackgroundColor3=C.border,BackgroundTransparency=0.25,BorderSizePixel=0,},main)
-local row=mk("TextButton",{
-Position=U2(0,24,0,84),Size=U2(1,-48,0,104),BackgroundColor3=C.surf,BorderSizePixel=0,AutoButtonColor=false,Visible=false,Text="",},main)
-corner(row,16)
-local rowStroke=stroke(row,C.border)
-local flb=mk("TextLabel",{
-BackgroundTransparency=1,Position=UO(20,22),Size=U2(1,-160,0,28),Font=FONT_M,TextSize=22,TextColor3=C.text,TextXAlignment=TX.Left,Text="Fly",},row)
-local rowScale=mk("UIScale",{ Scale=1 },row)
-local status=mk("TextLabel",{
-BackgroundTransparency=1,Position=UO(20,54),Size=U2(1,-160,0,22),Font=FONT,TextSize=15,TextColor3=C.muted,TextXAlignment=TX.Left,Text="disabled",},row)
-local sw=mk("Frame",{
-AnchorPoint=V2(1,0.5),Position=U2(1,-22,0.5,0),Size=UO(60,36),BackgroundColor3=C.off,BorderSizePixel=0,},row)
-corner(sw,18)
-local knob=mk("Frame",{
-Position=UO(4,4),Size=UO(28,28),BackgroundColor3=C.text,BorderSizePixel=0,},sw)
-corner(knob,14)
+local function makeRow(y,key)
+local r=mk("TextButton",{
+Position=U2(0,24,0,y),Size=U2(1,-48,0,104),BackgroundColor3=C.surf,BorderSizePixel=0,AutoButtonColor=false,Visible=false,Text="",},main)
+corner(r,16)
+local rs=stroke(r,C.border)
+local lb=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(20,22),Size=U2(1,-160,0,28),Font=FONT_M,TextSize=22,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr(key),},r)
+local sc=mk("UIScale",{ Scale=1 },r)
+local stt=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(20,54),Size=U2(1,-160,0,22),Font=FONT,TextSize=15,TextColor3=C.muted,TextXAlignment=TX.Left,Text=tr("off"),},r)
+local s=mk("Frame",{
+AnchorPoint=V2(1,0.5),Position=U2(1,-22,0.5,0),Size=UO(60,36),BackgroundColor3=C.off,BorderSizePixel=0,},r)
+corner(s,18)
+local k=mk("Frame",{
+Position=UO(4,4),Size=UO(28,28),BackgroundColor3=C.text,BorderSizePixel=0,},s)
+corner(k,14)
+return r,rs,lb,sc,stt,s,k
+end
+local row,rowStroke,flb,rowScale,status,sw,knob=makeRow(84,"fly")
+local row2,r2s,nlb,r2c,nst,nsw,nkb=makeRow(200,"noclip")
 local pill=mk("Frame",{
 Position=U2(0,24,0,104),Size=U2(1,-48,0,64),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},main)
 corner(pill,32)
@@ -220,7 +225,7 @@ BackgroundTransparency=1,AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,32),Size=
 local open=false
 local E=Enum.EasingStyle
 local D=Enum.EasingDirection
-local tPanel,tOver,tBlur,tBtn,tGear,tThumb,tPill,tRow,tHome
+local tPanel,tOver,tBlur,tBtn,tGear,tThumb,tPill,tRow,tHome,tRow2
 local function anim(old,obj,time,style,dir,props)
 if old then
 old:Cancel()
@@ -500,6 +505,50 @@ if flying then
 task.spawn(ensureFly,ch)
 end
 end)
+local noclip,ncc,ncs=false,nil,{}
+local function nca()
+local ch=LP.Character
+if not ch then
+return
+end
+for _,d in ipairs(ch:GetDescendants()) do
+if d:IsA("BasePart") then
+if ncs[d]==nil then
+ncs[d]=d.CanCollide
+end
+d.CanCollide=false
+end
+end
+end
+local function snc()
+if ncc then
+ncc:Disconnect()
+ncc=nil
+end
+for p,v in pairs(ncs) do
+if p and p.Parent then
+pcall(function()
+p.CanCollide=v
+end)
+end
+end
+ncs={}
+end
+local function setnc(v)
+noclip=v
+if v then
+nca()
+if not ncc then
+ncc=Run.Stepped:Connect(function()
+if noclip then
+nca()
+end
+end)
+end
+else
+snc()
+end
+end
 local view="home"
 local function gcol(col)
 for _,part in ipairs(gps) do
@@ -512,11 +561,14 @@ view=v
 local ch=v=="cheats"
 local st=v=="settings"
 row.Visible=ch
+row2.Visible=ch
 pill.Visible=st
 home.Visible=not ch and not st
 if ch then
 rowScale.Scale=0.92
 tRow=anim(tRow,rowScale,0.2,E.Back,D.Out,{ Scale=1 })
+r2c.Scale=0.92
+tRow2=anim(tRow2,r2c,0.2,E.Back,D.Out,{ Scale=1 })
 elseif st then
 pillScale.Scale=0.92
 tPill=anim(tPill,pillScale,0.2,E.Back,D.Out,{ Scale=1 })
@@ -534,7 +586,9 @@ local en=l=="en"
 blb.Text=tr("menu")
 ctb.Text=tr("cheats")
 flb.Text=tr("fly")
+nlb.Text=tr("noclip")
 status.Text=flying and tr("on") or tr("off")
+nst.Text=noclip and tr("on") or tr("off")
 msl.Text=tr("msg")
 lnk.Text=URL
 enBtn.TextColor3=en and C.text or C.muted
@@ -587,6 +641,19 @@ row.Activated:Connect(function()
 setFly(not flying)
 updateUI()
 end)
+local function unui()
+local ti=TI(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+Tw:Create(nkb,ti,{ Position=UO(noclip and 28 or 4,4) }):Play()
+Tw:Create(nsw,ti,{ BackgroundColor3=noclip and C.accent or C.off }):Play()
+Tw:Create(r2s,ti,{
+Color=noclip and C.accent or C.border,Transparency=noclip and 0.25 or 0,}):Play()
+nst.Text=noclip and tr("on") or tr("off")
+nst.TextColor3=noclip and C.accent or C.muted
+end
+row2.Activated:Connect(function()
+setnc(not noclip)
+unui()
+end)
 local function clampBtn(x,y)
 local v=vp()
 return math.clamp(x,0,math.max(0,v.X-BW*scale)),math.clamp(y,0,math.max(0,v.Y-BH*scale))
@@ -615,6 +682,8 @@ end)
 _G.__CMCleanup=function()
 flying=false
 stopFly()
+noclip=false
+snc()
 pcall(setBlur,false)
 if gui and gui.Parent then
 gui:Destroy()
