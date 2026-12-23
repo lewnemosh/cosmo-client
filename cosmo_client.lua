@@ -111,9 +111,8 @@ AnchorPoint=V2(0,0),Size=UO(BW,BH),Position=UO(24,150),BackgroundColor3=RGB(30,3
 corner(btn,15)
 stroke(btn,C.border)
 local bsc=mk("UIScale",{ Scale=1 },btn)
-local dot=mk("Frame",{
-AnchorPoint=V2(0,0.5),Position=U2(0,15,0.5,0),Size=UO(8,8),BackgroundColor3=C.accent,BorderSizePixel=0,},btn)
-corner(dot,4)
+corner(mk("Frame",{
+AnchorPoint=V2(0,0.5),Position=U2(0,15,0.5,0),Size=UO(8,8),BackgroundColor3=C.accent,BorderSizePixel=0,},btn),4)
 local blb=mk("TextLabel",{
 BackgroundTransparency=1,Position=UO(31,0),Size=U2(1,-31,1,0),Font=FB,TextSize=18,TextColor3=C.text,TextXAlignment=TX.Left,Text="menu",},btn)
 local ovl=mk("Frame",{
@@ -153,9 +152,8 @@ local avf=mk("Frame",{
 AnchorPoint=V2(0,1),Position=U2(0,20,1,-20),Size=UO(64,64),BackgroundColor3=C.surf,BorderSizePixel=0,},sd)
 mk("UICorner",{ CornerRadius=UDim.new(1,0) },avf)
 stroke(avf,C.accent,2).Transparency=0.25
-local avImg=mk("ImageLabel",{
-Size=U2(1,0,1,0),BackgroundTransparency=1,Image="rbxthumb://type=AvatarHeadShot&id="..tostring(LP.UserId).."&w=150&h=150",},avf)
-mk("UICorner",{ CornerRadius=UDim.new(1,0) },avImg)
+mk("UICorner",{ CornerRadius=UDim.new(1,0) },mk("ImageLabel",{
+Size=U2(1,0,1,0),BackgroundTransparency=1,Image="rbxthumb://type=AvatarHeadShot&id="..tostring(LP.UserId).."&w=150&h=150",},avf))
 local gbt=mk("TextButton",{
 AnchorPoint=V2(1,1),Position=U2(1,-10,1,-16),Size=UO(30,30),BackgroundColor3=RGB(32,32,32),BorderSizePixel=0,Text="",},sd)
 corner(gbt,10)
@@ -223,8 +221,9 @@ corner(rg,7)
 local rs=stroke(rg,C.muted,2)
 return b,bs,ts,rs
 end
-local egb,egbs,egt,egrs=sgear(sr)
-local sgb,sgbs,sgt,sgrs=sgear(sr)
+local GE={}
+GE.e,GE.eb,GE.et,GE.er=sgear(sr)
+GE.s,GE.sb,GE.st,GE.sr=sgear(sr)
 local function gset(on,bs,ts,rs)
 bs.Color=on and C.accent or C.border
 rs.Color=on and C.accent or C.muted
@@ -260,14 +259,15 @@ end)
 up()
 return lb
 end
-local ehl=mkchk(em,8,"shp","hp")
-local edl=mkchk(em,42,"sds","ds")
-local enl=mkchk(em,76,"snm","nm")
+local ecl={}
+ecl.hp=mkchk(em,8,"shp","hp")
+ecl.ds=mkchk(em,42,"sds","ds")
+ecl.nm=mkchk(em,76,"snm","nm")
 local wm=mk("Frame",{
 Position=U2(0,24,0,0),Size=U2(1,-48,0,88),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},sr)
 corner(wm,16)
 stroke(wm,C.border)
-local slb=mk("TextLabel",{
+ecl.slb=mk("TextLabel",{
 BackgroundTransparency=1,Position=UO(16,8),Size=U2(1,-110,0,20),Font=FM,TextSize=16,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr("speed"),},wm)
 local svl=mk("TextLabel",{
 BackgroundTransparency=1,AnchorPoint=V2(1,0),Position=U2(1,-16,0,8),Size=UO(84,20),Font=FM,TextSize=16,TextColor3=C.accent,TextXAlignment=TX.Right,Text="32",},wm)
@@ -315,22 +315,22 @@ h.WalkSpeed=spdVal
 end
 end
 end
-local sdrag=nil
+ecl.drag=nil
 trk.InputBegan:Connect(function(inp)
 if inp.UserInputType==UT.MouseButton1 or inp.UserInputType==UT.Touch then
-sdrag=inp
+ecl.drag=inp
 sr.ScrollingEnabled=false
 sldSet(inp.Position.X)
 end
 end)
 UIS.InputChanged:Connect(function(inp)
-if sdrag and inp==sdrag then
+if ecl.drag and inp==ecl.drag then
 sldSet(inp.Position.X)
 end
 end)
 UIS.InputEnded:Connect(function(inp)
-if inp==sdrag then
-sdrag=nil
+if inp==ecl.drag then
+ecl.drag=nil
 sr.ScrollingEnabled=true
 end
 end)
@@ -341,7 +341,7 @@ y+=116
 row2.Position=U2(0,24,0,y)
 y+=116
 row3.Position=U2(0,24,0,y)
-egb.Position=U2(1,-114,0,y+52)
+GE.e.Position=U2(1,-114,0,y+52)
 y+=104
 if eOpen then
 y+=6
@@ -353,7 +353,7 @@ em.Visible=false
 end
 y+=12
 row4.Position=U2(0,24,0,y)
-sgb.Position=U2(1,-114,0,y+52)
+GE.s.Position=U2(1,-114,0,y+52)
 y+=104
 if sOpen then
 y+=6
@@ -367,14 +367,14 @@ y+=12
 row5.Position=U2(0,24,0,y)
 sr.CanvasSize=U2(0,0,0,y+112)
 end
-egb.Activated:Connect(function()
+GE.e.Activated:Connect(function()
 eOpen=not eOpen
-gset(eOpen,egbs,egt,egrs)
+gset(eOpen,GE.eb,GE.et,GE.er)
 lay()
 end)
-sgb.Activated:Connect(function()
+GE.s.Activated:Connect(function()
 sOpen=not sOpen
-gset(sOpen,sgbs,sgt,sgrs)
+gset(sOpen,GE.sb,GE.st,GE.sr)
 if sOpen and not spd then
 local ch=LP.Character
 local h=ch and ch:FindFirstChildOfClass("Humanoid")
@@ -412,7 +412,7 @@ BackgroundTransparency=1,AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,32),Size=
 local op=false
 local E=Enum.EasingStyle
 local D=Enum.EasingDirection
-local tPanel,tOver,tBlur,tBtn,tGear,tThumb,tPill,tRow,tHome,tRow2,tRow3,tRow4,tRow5
+local TH={}
 local function anim(old,obj,time,style,dir,props)
 if old then
 old:Cancel()
@@ -437,20 +437,20 @@ pnl.Visible=true
 ovl.Visible=true
 btn.Visible=false
 psl.Scale=scl*0.9
-tPanel=anim(tPanel,psl,0.24,E.Back,D.Out,{ Scale=scl })
+TH.pnl=anim(TH.pnl,psl,0.24,E.Back,D.Out,{ Scale=scl })
 ovl.BackgroundTransparency=1
-tOver=anim(tOver,ovl,0.24,E.Quad,D.Out,{ BackgroundTransparency=0.35 })
+TH.ov=anim(TH.ov,ovl,0.24,E.Quad,D.Out,{ BackgroundTransparency=0.35 })
 pcall(function()
 sbr(true)
 blr.Size=0
-tBlur=anim(tBlur,blr,0.24,E.Quad,D.Out,{ Size=16 })
+TH.bl=anim(TH.bl,blr,0.24,E.Quad,D.Out,{ Size=16 })
 end)
 else
-tOver=anim(tOver,ovl,0.2,E.Quad,D.In,{ BackgroundTransparency=1 })
-tPanel=anim(tPanel,psl,0.18,E.Quad,D.In,{ Scale=scl*0.9 })
+TH.ov=anim(TH.ov,ovl,0.2,E.Quad,D.In,{ BackgroundTransparency=1 })
+TH.pnl=anim(TH.pnl,psl,0.18,E.Quad,D.In,{ Scale=scl*0.9 })
 pcall(function()
 if blr then
-tBlur=anim(tBlur,blr,0.18,E.Quad,D.In,{ Size=0 })
+TH.bl=anim(TH.bl,blr,0.18,E.Quad,D.In,{ Size=0 })
 end
 end)
 T.delay(0.2,function()
@@ -462,7 +462,7 @@ ovl.Visible=false
 pcall(sbr,false)
 btn.Visible=true
 bsc.Scale=scl*0.7
-tBtn=anim(tBtn,bsc,0.25,E.Back,D.Out,{ Scale=scl })
+TH.bt=anim(TH.bt,bsc,0.25,E.Back,D.Out,{ Scale=scl })
 end)
 end
 end
@@ -493,7 +493,7 @@ start=V2(input.Position.X,input.Position.Y)
 stp=btn.Position
 local a=btn.AbsoluteSize
 dsz=V2(a.X,a.Y)
-tBtn=anim(tBtn,bsc,0.1,E.Quad,D.Out,{ Scale=scl*0.92 })
+TH.bt=anim(TH.bt,bsc,0.1,E.Quad,D.Out,{ Scale=scl*0.92 })
 input.Changed:Connect(function()
 if input.UserInputState~=Enum.UserInputState.End or act~=input then
 return
@@ -502,7 +502,7 @@ act=nil
 if not mvd then
 toggle()
 else
-tBtn=anim(tBtn,bsc,0.12,E.Quad,D.Out,{ Scale=scl })
+TH.bt=anim(TH.bt,bsc,0.12,E.Quad,D.Out,{ Scale=scl })
 end
 end)
 end)
@@ -887,21 +887,21 @@ pl.Visible=st
 hm.Visible=not ch and not st
 if ch then
 r1c.Scale=0.92
-tRow=anim(tRow,r1c,0.2,E.Back,D.Out,{ Scale=1 })
+TH.r1=anim(TH.r1,r1c,0.2,E.Back,D.Out,{ Scale=1 })
 r2c.Scale=0.92
-tRow2=anim(tRow2,r2c,0.2,E.Back,D.Out,{ Scale=1 })
+TH.r2=anim(TH.r2,r2c,0.2,E.Back,D.Out,{ Scale=1 })
 r3c.Scale=0.92
-tRow3=anim(tRow3,r3c,0.2,E.Back,D.Out,{ Scale=1 })
+TH.r3=anim(TH.r3,r3c,0.2,E.Back,D.Out,{ Scale=1 })
 r4c.Scale=0.92
-tRow4=anim(tRow4,r4c,0.2,E.Back,D.Out,{ Scale=1 })
+TH.r4=anim(TH.r4,r4c,0.2,E.Back,D.Out,{ Scale=1 })
 r5c.Scale=0.92
-tRow5=anim(tRow5,r5c,0.2,E.Back,D.Out,{ Scale=1 })
+TH.r5=anim(TH.r5,r5c,0.2,E.Back,D.Out,{ Scale=1 })
 elseif st then
 psc.Scale=0.92
-tPill=anim(tPill,psc,0.2,E.Back,D.Out,{ Scale=1 })
+TH.pl=anim(TH.pl,psc,0.2,E.Back,D.Out,{ Scale=1 })
 else
 hsc.Scale=0.92
-tHome=anim(tHome,hsc,0.22,E.Back,D.Out,{ Scale=1 })
+TH.hm=anim(TH.hm,hsc,0.22,E.Back,D.Out,{ Scale=1 })
 end
 Tw:Create(ctb,TI(0.18),{ BackgroundColor3=ch and RGB(34,46,72) or C.surf,TextColor3=ch and C.accent or C.text }):Play()
 Tw:Create(cts,TI(0.18),{ Color=ch and C.accent or C.border }):Play()
@@ -917,10 +917,10 @@ nlb.Text=tr("noclip")
 elb.Text=tr("esp")
 wlb.Text=tr("speed")
 ijb.Text=tr("inf")
-slb.Text=tr("speed")
-ehl.Text=tr("shp")
-edl.Text=tr("sds")
-enl.Text=tr("snm")
+ecl.slb.Text=tr("speed")
+ecl.hp.Text=tr("shp")
+ecl.ds.Text=tr("sds")
+ecl.nm.Text=tr("snm")
 sts.Text=flg and tr("on") or tr("off")
 nst.Text=ncp and tr("on") or tr("off")
 est.Text=esp and tr("on") or tr("off")
@@ -930,7 +930,7 @@ msl.Text=tr("msg")
 lnk.Text=URL
 ebn.TextColor3=en and C.text or C.muted
 rbn.TextColor3=en and C.muted or C.text
-tThumb=anim(tThumb,thb,0.22,E.Back,D.Out,{
+TH.th=anim(TH.th,thb,0.22,E.Back,D.Out,{
 Position=en and U2(0,4,0,4) or U2(0.5,0,0,4),})
 end
 ctb.Activated:Connect(function()
@@ -938,7 +938,7 @@ svw(vw=="cheats" and "home" or "cheats")
 end)
 gbt.Activated:Connect(function()
 gsc.Scale=0.85
-tGear=anim(tGear,gsc,0.22,E.Back,D.Out,{ Scale=1 })
+TH.gr=anim(TH.gr,gsc,0.22,E.Back,D.Out,{ Scale=1 })
 svw(vw=="settings" and "home" or "settings")
 end)
 lnk.Activated:Connect(function()
