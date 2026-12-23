@@ -141,6 +141,8 @@ mk("Frame",{
 Position=U2(0.21,0,0,0),Size=U2(0,1,1,0),BackgroundColor3=C.border,BackgroundTransparency=0.35,BorderSizePixel=0,},pnl)
 local mn=mk("Frame",{
 Position=U2(0.21,0,0,0),Size=U2(0.79,0,1,0),BackgroundTransparency=1,},pnl)
+local sr=mk("ScrollingFrame",{
+Position=UO(0,80),Size=U2(1,0,1,-92),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=U2(0,0,0,460),ScrollBarThickness=4,ScrollBarImageColor3=C.accent,ClipsDescendants=true,Visible=false,},mn)
 mk("TextLabel",{
 BackgroundTransparency=1,Position=U2(0,14,0,14),Size=U2(1,-28,0,26),Font=FB,TextSize=22,TextScaled=true,TextColor3=C.text,TextXAlignment=TX.Left,RichText=true,Text='<font color="#4589FF">Cosmo</font> Client',},sd)
 local ctb=mk("TextButton",{
@@ -177,7 +179,7 @@ mk("Frame",{
 Position=U2(0,24,0,64),Size=U2(1,-48,0,1),BackgroundColor3=C.border,BackgroundTransparency=0.25,BorderSizePixel=0,},mn)
 local function mr(y,key)
 local r=mk("TextButton",{
-Position=U2(0,24,0,y),Size=U2(1,-48,0,104),BackgroundColor3=C.surf,BorderSizePixel=0,Visible=false,Text="",},mn)
+Position=U2(0,24,0,y),Size=U2(1,-48,0,104),BackgroundColor3=C.surf,BorderSizePixel=0,Text="",},sr)
 corner(r,16)
 local rs=stroke(r,C.border)
 local lb=mk("TextLabel",{
@@ -193,10 +195,10 @@ Position=UO(4,4),Size=UO(28,28),BackgroundColor3=C.text,BorderSizePixel=0,},s)
 corner(k,14)
 return r,rs,lb,sc,stt,s,k
 end
-local row,r1s,flb,r1c,sts,sw,knob=mr(84,"fly")
-local row2,r2s,nlb,r2c,nst,nsw,nkb=mr(200,"noclip")
-local row3,r3s,elb,r3c,est,esw,ekb=mr(316,"esp")
-local row4,r4s,wlb,r4c,wst,wsw,wkb=mr(432,"speed")
+local row,r1s,flb,r1c,sts,sw,knob=mr(4,"fly")
+local row2,r2s,nlb,r2c,nst,nsw,nkb=mr(120,"noclip")
+local row3,r3s,elb,r3c,est,esw,ekb=mr(236,"esp")
+local row4,r4s,wlb,r4c,wst,wsw,wkb=mr(352,"speed")
 local pl=mk("Frame",{
 Position=U2(0,24,0,104),Size=U2(1,-48,0,64),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},mn)
 corner(pl,32)
@@ -621,10 +623,7 @@ local function svw(v)
 vw=v
 local ch=v=="cheats"
 local st=v=="settings"
-row.Visible=ch
-row2.Visible=ch
-row3.Visible=ch
-row4.Visible=ch
+sr.Visible=ch
 pl.Visible=st
 hm.Visible=not ch and not st
 if ch then
