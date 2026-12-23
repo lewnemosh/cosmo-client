@@ -1168,24 +1168,37 @@ AU.lights={}
 AU.cfg={}
 local auc=AU.getc()
 if AU.kind=="wings" then
-local fs={
-{ a=55,l=2.4,w=0.30 },
-{ a=40,l=3.1,w=0.36 },
-{ a=25,l=3.6,w=0.40 },
-{ a=11,l=3.5,w=0.38 },
-{ a=-2,l=3.0,w=0.34 },
-{ a=-15,l=2.4,w=0.30 },
-{ a=-29,l=1.7,w=0.24 },
+local fp={
+{ a=70,l=2.8,w=0.52 },
+{ a=59,l=3.5,w=0.58 },
+{ a=48,l=4.2,w=0.64 },
+{ a=37,l=4.8,w=0.70 },
+{ a=26,l=5.0,w=0.74 },
+{ a=15,l=4.9,w=0.76 },
+{ a=4,l=4.5,w=0.74 },
+{ a=-7,l=4.0,w=0.70 },
+{ a=-18,l=3.4,w=0.64 },
+{ a=-29,l=2.8,w=0.58 },
+{ a=-40,l=2.1,w=0.50 },
+}
+local fc={
+{ a=66,l=1.9,w=0.78 },
+{ a=50,l=2.3,w=0.86 },
+{ a=34,l=2.6,w=0.92 },
+{ a=18,l=2.6,w=0.90 },
+{ a=2,l=2.3,w=0.84 },
+{ a=-14,l=1.9,w=0.76 },
+{ a=-30,l=1.4,w=0.64 },
 }
 AU.cfg={ rate=1.1,amp=0.30,base=0.16,sweep=0.22,y=0.55,z=0.85 }
 local idx=0
 for _,side in ipairs({1,-1}) do
-for fi,f in ipairs(fs) do
+for fi,f in ipairs(fp) do
 local a=M.rad(f.a)
-local d=f.l/2+0.2
+local d=f.l/2+0.16
 local lx=M.cos(a)*d
 local ly=M.sin(a)*d
-local lz=0.03+(fi-1)*0.025
+local lz=0.03+(fi-1)*0.018
 local lc=CFrame.new(side*lx,ly,lz)*CFrame.Angles(0,0,side>0 and a or M.pi-a)
 idx=idx+1
 local p=Instance.new("Part")
@@ -1201,7 +1214,7 @@ p.Color=auc
 p.Transparency=0.18
 p.TopSurface=Enum.SurfaceType.Smooth
 p.BottomSurface=Enum.SurfaceType.Smooth
-if fi==3 then
+if fi==5 then
 local l=Instance.new("PointLight")
 l.Color=auc
 l.Brightness=3
@@ -1210,6 +1223,31 @@ l.Shadows=false
 l.Parent=p
 AU.lights[idx]=l
 end
+p.Parent=workspace
+AU.parts[idx]=p
+AU.cfg[idx]={ s=side,cf=lc }
+end
+for fi,f in ipairs(fc) do
+local a=M.rad(f.a)
+local d=f.l/2+0.1
+local lx=M.cos(a)*d
+local ly=M.sin(a)*d
+local lz=0.09+(fi-1)*0.02
+local lc=CFrame.new(side*lx,ly,lz)*CFrame.Angles(0,0,side>0 and a or M.pi-a)
+idx=idx+1
+local p=Instance.new("Part")
+p.Name="CMAura"
+p.Size=V3(f.l,f.w,0.17)
+p.Anchored=true
+p.CanCollide=false
+p.CanTouch=false
+p.CanQuery=false
+p.CastShadow=false
+p.Material=Enum.Material.Neon
+p.Color=auc
+p.Transparency=0.18
+p.TopSurface=Enum.SurfaceType.Smooth
+p.BottomSurface=Enum.SurfaceType.Smooth
 p.Parent=workspace
 AU.parts[idx]=p
 AU.cfg[idx]={ s=side,cf=lc }
