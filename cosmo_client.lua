@@ -22,7 +22,7 @@ end
 local C={
 top=RGB(26,26,26),deep=RGB(22,22,22),surf=RGB(30,30,30),ctrl=RGB(32,32,32),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),sel=RGB(34,46,72),}
 local THU={ key="black",dots={} }
-local AU={ on=false,parts={},lights={},cfg={} }
+local AU={ on=false,open=false,col="blue",parts={},lights={},cfg={},dots={} }
 local function thmix(a,b,t)
 return RGB(M.floor(a.R*255*(1-t)+b.R*255*t+0.5),M.floor(a.G*255*(1-t)+b.G*255*t+0.5),M.floor(a.B*255*(1-t)+b.B*255*t+0.5))
 end
@@ -51,7 +51,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -256,6 +256,8 @@ end
 local GE={}
 GE.e,GE.eb,GE.et,GE.er=sgear(sr)
 GE.s,GE.sb,GE.st,GE.sr=sgear(sr)
+AU.ge,AU.gsb,AU.gts,AU.gsr=sgear(AU.vsr)
+AU.ge.Position=U2(1,-114,0,56)
 local function gset(on,bs,ts,rs)
 bs.Color=on and C.accent or C.border
 rs.Color=on and C.accent or C.muted
@@ -263,6 +265,45 @@ for _,t in ipairs(ts) do
 t.BackgroundColor3=on and C.accent or C.muted
 end
 end
+AU.ge.Activated:Connect(function()
+AU.open=not AU.open
+gset(AU.open,AU.gsb,AU.gts,AU.gsr)
+AU.cm.Visible=AU.open
+AU.vsr.CanvasSize=U2(0,0,0,AU.open and 218 or 116)
+end)
+AU.cinit=function()
+AU.cm=mk("Frame",{
+Position=U2(0,24,0,114),Size=U2(1,-48,0,92),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},AU.vsr)
+corner(AU.cm,16)
+stroke(AU.cm,C.border)
+AU.cl=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(20,10),Size=U2(1,-40,0,20),Font=FM,TextSize=15,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr("clr"),},AU.cm)
+local cr=mk("Frame",{
+AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,36),Size=U2(1,-20,0,48),BackgroundTransparency=1,},AU.cm)
+mk("UISizeConstraint",{ MaxSize=V2(350,48) },cr)
+for i,k in ipairs({"red","orange","yellow","green","cyan","blue","purple","white","black"}) do
+local key=k
+local p=THP[key]
+local cell=mk("TextButton",{
+BackgroundTransparency=1,Position=U2((i-1)/9,0,0,0),Size=U2(1/9,0,1,0),Text="",AutoButtonColor=false,},cr)
+local on=key=="blue"
+local dot=mk("Frame",{
+AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,0),Size=UO(on and 29 or 26,on and 29 or 26),BackgroundColor3=p.dot,BorderSizePixel=0,BackgroundTransparency=on and 0 or 0.12,},cell)
+dot:SetAttribute("CMDot",true)
+corner(dot,13)
+local ds=stroke(dot,on and RGB(255,255,255) or p.ring,on and 2.5 or 1.5)
+ds:SetAttribute("CMDot",true)
+ds.Transparency=on and 0 or 0.5
+local ck=mk("TextLabel",{
+BackgroundTransparency=1,Size=U2(1,0,1,0),Font=FB,TextSize=15,TextColor3=p.chk,Text="✓",Visible=on,},dot)
+ck:SetAttribute("CMDot",true)
+table.insert(AU.dots,{ k=key,f=dot,s=ds,ck=ck,r=p.ring })
+cell.Activated:Connect(function()
+AU.pick(key)
+end)
+end
+end
+AU.cinit()
 local em=mk("Frame",{
 Position=U2(0,24,0,0),Size=U2(1,-48,0,112),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},sr)
 corner(em,16)
@@ -990,6 +1031,10 @@ elseif hum and spdBase then
 hum.WalkSpeed=spdBase
 end
 end
+AU.getc=function()
+local p=THP[AU.col] or THP.blue
+return p.dot
+end
 local function auUpd()
 local ch=LP.Character
 local hrp=ch and ch:FindFirstChild("HumanoidRootPart")
@@ -1013,8 +1058,8 @@ local rad=c.r+M.sin(now*1.1+c.ph)*0.55
 local yy=c.y+M.sin(now*1.6+c.ph)*c.h
 local pos=hrp.Position+V3(M.cos(a)*rad,yy,M.sin(a)*rad)
 p.CFrame=CFrame.new(pos)*CFrame.Angles(now*1.4+c.ph,now*1.1+c.ph*0.7,now*0.9+c.ph)
-if p.Transparency~=0.12 then
-p.Transparency=0.12
+if p.Transparency~=0.18 then
+p.Transparency=0.18
 end
 local l=AU.lights[i]
 if l and not l.Enabled then
@@ -1023,12 +1068,26 @@ end
 end
 end
 AU.recolor=function()
+local col=AU.getc()
 for i,p in ipairs(AU.parts) do
-p.Color=C.accent
+p.Color=col
 local l=AU.lights[i]
 if l then
-l.Color=C.accent
+l.Color=col
 end
+end
+end
+AU.pick=function(k)
+if not THP[k] then
+return
+end
+AU.col=k
+AU.recolor()
+for _,d in ipairs(AU.dots) do
+local on=d.k==k
+d.ck.Visible=on
+Tw:Create(d.f,TI(0.16,E.Back,D.Out),{ Size=UO(on and 29 or 26,on and 29 or 26),BackgroundTransparency=on and 0 or 0.12 }):Play()
+Tw:Create(d.s,TI(0.16,E.Quad,D.Out),{ Color=on and RGB(255,255,255) or d.r,Thickness=on and 2.5 or 1.5,Transparency=on and 0 or 0.5 }):Play()
 end
 end
 local function setAura(v)
@@ -1051,6 +1110,7 @@ local cfg={
 { r=4.7,y=-1.6,sp=1.2,ph=4.9,h=0.5 },
 { r=4.9,y=1.8,sp=-1.45,ph=5.7,h=0.7 },
 }
+local auc=AU.getc()
 for i,c in ipairs(cfg) do
 local p=Instance.new("Part")
 p.Name="CMAura"
@@ -1061,14 +1121,14 @@ p.CanTouch=false
 p.CanQuery=false
 p.CastShadow=false
 p.Material=Enum.Material.Neon
-p.Color=C.accent
-p.Transparency=0.12
+p.Color=auc
+p.Transparency=0.18
 p.TopSurface=Enum.SurfaceType.Smooth
 p.BottomSurface=Enum.SurfaceType.Smooth
 local l=Instance.new("PointLight")
-l.Color=C.accent
-l.Brightness=5
-l.Range=14
+l.Color=auc
+l.Brightness=3
+l.Range=11
 l.Shadows=false
 l.Parent=p
 p.Parent=workspace
@@ -1153,6 +1213,7 @@ elb.Text=tr("esp")
 wlb.Text=tr("speed")
 ijb.Text=tr("inf")
 AU.lb.Text=tr("aura")
+AU.cl.Text=tr("clr")
 ecl.slb.Text=tr("speed")
 ecl.hp.Text=tr("shp")
 ecl.ds.Text=tr("sds")
