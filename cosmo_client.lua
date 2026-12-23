@@ -22,6 +22,7 @@ end
 local C={
 top=RGB(26,26,26),deep=RGB(22,22,22),surf=RGB(30,30,30),ctrl=RGB(32,32,32),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),sel=RGB(34,46,72),}
 local THU={ key="black",dots={} }
+local AU={ on=false,parts={},lights={},cfg={} }
 local function thmix(a,b,t)
 return RGB(M.floor(a.R*255*(1-t)+b.R*255*t+0.5),M.floor(a.G*255*(1-t)+b.G*255*t+0.5),M.floor(a.B*255*(1-t)+b.B*255*t+0.5))
 end
@@ -50,7 +51,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -166,12 +167,18 @@ local mn=mk("Frame",{
 Position=U2(0.21,0,0,0),Size=U2(0.79,0,1,0),BackgroundTransparency=1,},pnl)
 local sr=mk("ScrollingFrame",{
 Position=UO(0,80),Size=U2(1,0,1,-92),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=U2(0,0,0,580),ScrollBarThickness=4,ScrollBarImageColor3=C.accent,ClipsDescendants=true,Visible=false,},mn)
+AU.vsr=mk("ScrollingFrame",{
+Position=UO(0,80),Size=U2(1,0,1,-92),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=U2(0,0,0,116),ScrollBarThickness=4,ScrollBarImageColor3=C.accent,ClipsDescendants=true,Visible=false,},mn)
 THU.logo=mk("TextLabel",{
 BackgroundTransparency=1,Position=U2(0,14,0,14),Size=U2(1,-28,0,26),Font=FB,TextSize=22,TextScaled=true,TextColor3=C.text,TextXAlignment=TX.Left,RichText=true,Text='<font color="#4589FF">Cosmo</font> Client',},sd)
 local ctb=mk("TextButton",{
 Position=U2(0,12,0,56),Size=U2(1,-24,0,40),BackgroundColor3=C.surf,BorderSizePixel=0,Font=FM,TextSize=16,TextColor3=C.text,Text=tr("cheats"),},sd)
 corner(ctb,12)
 local cts=stroke(ctb,C.border)
+AU.vtb=mk("TextButton",{
+Position=U2(0,12,0,100),Size=U2(1,-24,0,40),BackgroundColor3=C.surf,BorderSizePixel=0,Font=FM,TextSize=16,TextColor3=C.text,Text=tr("visuals"),},sd)
+corner(AU.vtb,12)
+AU.vts=stroke(AU.vtb,C.border)
 local avf=mk("Frame",{
 AnchorPoint=V2(0,1),Position=U2(0,20,1,-20),Size=UO(64,64),BackgroundColor3=C.surf,BorderSizePixel=0,},sd)
 mk("UICorner",{ CornerRadius=UDim.new(1,0) },avf)
@@ -199,9 +206,9 @@ local cbt=mk("TextButton",{
 AnchorPoint=V2(1,0.5),Position=U2(1,-14,0,32),Size=UO(44,44),BackgroundTransparency=1,Text="×",Font=FM,TextSize=26,TextColor3=C.muted,},mn)
 mk("Frame",{
 Position=U2(0,24,0,64),Size=U2(1,-48,0,1),BackgroundColor3=C.border,BackgroundTransparency=0.25,BorderSizePixel=0,},mn)
-local function mr(y,key)
+local function mr(y,key,par)
 local r=mk("TextButton",{
-Position=U2(0,24,0,y),Size=U2(1,-48,0,104),BackgroundColor3=C.surf,BorderSizePixel=0,Text="",},sr)
+Position=U2(0,24,0,y),Size=U2(1,-48,0,104),BackgroundColor3=C.surf,BorderSizePixel=0,Text="",},par or sr)
 corner(r,16)
 local rs=stroke(r,C.border)
 local lb=mk("TextLabel",{
@@ -222,6 +229,7 @@ local row2,r2s,nlb,r2c,nst,nsw,nkb=mr(120,"noclip")
 local row3,r3s,elb,r3c,est,esw,ekb=mr(236,"esp")
 local row4,r4s,wlb,r4c,wst,wsw,wkb=mr(352,"speed")
 local row5,r5s,ijb,r5c,ijst,ijsw,ijkb=mr(468,"inf")
+AU.r,AU.rs,AU.lb,AU.sc,AU.st,AU.sw,AU.kn=mr(4,"aura",AU.vsr)
 local eOpen,sOpen=false,false
 local eo={ hp=true,ds=true,nm=true }
 local spd=false
@@ -493,6 +501,9 @@ old[n]=C[n]
 end
 for _,n in ipairs(CK) do
 C[n]=p.c[n]
+end
+if AU.recolor then
+AU.recolor()
 end
 local function rp(o,prop)
 local v=o[prop]
@@ -979,6 +990,111 @@ elseif hum and spdBase then
 hum.WalkSpeed=spdBase
 end
 end
+local function auUpd()
+local ch=LP.Character
+local hrp=ch and ch:FindFirstChild("HumanoidRootPart")
+if not hrp then
+for i,p in ipairs(AU.parts) do
+if p.Transparency~=1 then
+p.Transparency=1
+end
+local l=AU.lights[i]
+if l and l.Enabled then
+l.Enabled=false
+end
+end
+return
+end
+local now=os.clock()
+for i,p in ipairs(AU.parts) do
+local c=AU.cfg[i]
+local a=now*c.sp+c.ph
+local rad=c.r+M.sin(now*1.1+c.ph)*0.55
+local yy=c.y+M.sin(now*1.6+c.ph)*c.h
+local pos=hrp.Position+V3(M.cos(a)*rad,yy,M.sin(a)*rad)
+p.CFrame=CFrame.new(pos)*CFrame.Angles(now*1.4+c.ph,now*1.1+c.ph*0.7,now*0.9+c.ph)
+if p.Transparency~=0.12 then
+p.Transparency=0.12
+end
+local l=AU.lights[i]
+if l and not l.Enabled then
+l.Enabled=true
+end
+end
+end
+AU.recolor=function()
+for i,p in ipairs(AU.parts) do
+p.Color=C.accent
+local l=AU.lights[i]
+if l then
+l.Color=C.accent
+end
+end
+end
+local function setAura(v)
+if v then
+if AU.on then
+return
+end
+AU.on=true
+for i=1,#AU.parts do
+AU.parts[i]:Destroy()
+end
+AU.parts={}
+AU.lights={}
+AU.cfg={}
+local cfg={
+{ r=4.4,y=0.8,sp=1.35,ph=0.2,h=0.7 },
+{ r=5.1,y=-0.6,sp=-1.1,ph=1.4,h=0.6 },
+{ r=4.0,y=2.1,sp=1.65,ph=2.7,h=0.8 },
+{ r=5.5,y=0.2,sp=-0.9,ph=3.8,h=0.9 },
+{ r=4.7,y=-1.6,sp=1.2,ph=4.9,h=0.5 },
+{ r=4.9,y=1.8,sp=-1.45,ph=5.7,h=0.7 },
+}
+for i,c in ipairs(cfg) do
+local p=Instance.new("Part")
+p.Name="CMAura"
+p.Size=V3(1.15,1.15,1.15)
+p.Anchored=true
+p.CanCollide=false
+p.CanTouch=false
+p.CanQuery=false
+p.CastShadow=false
+p.Material=Enum.Material.Neon
+p.Color=C.accent
+p.Transparency=0.12
+p.TopSurface=Enum.SurfaceType.Smooth
+p.BottomSurface=Enum.SurfaceType.Smooth
+local l=Instance.new("PointLight")
+l.Color=C.accent
+l.Brightness=5
+l.Range=14
+l.Shadows=false
+l.Parent=p
+p.Parent=workspace
+AU.parts[i]=p
+AU.lights[i]=l
+AU.cfg[i]=c
+end
+if AU.conn then
+AU.conn:Disconnect()
+end
+AU.conn=Run.RenderStepped:Connect(auUpd)
+auUpd()
+else
+AU.on=false
+if AU.conn then
+AU.conn:Disconnect()
+AU.conn=nil
+end
+for _,p in ipairs(AU.parts) do
+p:Destroy()
+end
+AU.parts={}
+AU.lights={}
+AU.cfg={}
+end
+end
 local vw="home"
 local function gcol(col)
 for _,part in ipairs(gps) do
@@ -990,10 +1106,12 @@ local function svw(v)
 vw=v
 local ch=v=="cheats"
 local st=v=="settings"
+local vs=v=="visuals"
 sr.Visible=ch
+AU.vsr.Visible=vs
 pl.Visible=st
 THU.tpl.Visible=st
-hm.Visible=not ch and not st
+hm.Visible=not ch and not st and not vs
 if ch then
 r1c.Scale=0.92
 TH.r1=anim(TH.r1,r1c,0.2,E.Back,D.Out,{ Scale=1 })
@@ -1010,12 +1128,17 @@ psc.Scale=0.92
 TH.pl=anim(TH.pl,psc,0.2,E.Back,D.Out,{ Scale=1 })
 THU.tsc.Scale=0.92
 TH.pt=anim(TH.pt,THU.tsc,0.2,E.Back,D.Out,{ Scale=1 })
+elseif vs then
+AU.sc.Scale=0.92
+TH.ar=anim(TH.ar,AU.sc,0.2,E.Back,D.Out,{ Scale=1 })
 else
 hsc.Scale=0.92
 TH.hm=anim(TH.hm,hsc,0.22,E.Back,D.Out,{ Scale=1 })
 end
 Tw:Create(ctb,TI(0.18),{ BackgroundColor3=ch and C.sel or C.surf,TextColor3=ch and C.accent or C.text }):Play()
 Tw:Create(cts,TI(0.18),{ Color=ch and C.accent or C.border }):Play()
+Tw:Create(AU.vtb,TI(0.18),{ BackgroundColor3=vs and C.sel or C.surf,TextColor3=vs and C.accent or C.text }):Play()
+Tw:Create(AU.vts,TI(0.18),{ Color=vs and C.accent or C.border }):Play()
 gcol(st and C.accent or C.muted)
 end
 local function slg(l)
@@ -1023,11 +1146,13 @@ LANG=l
 local en=l=="en"
 blb.Text=tr("menu")
 ctb.Text=tr("cheats")
+AU.vtb.Text=tr("visuals")
 flb.Text=tr("fly")
 nlb.Text=tr("noclip")
 elb.Text=tr("esp")
 wlb.Text=tr("speed")
 ijb.Text=tr("inf")
+AU.lb.Text=tr("aura")
 ecl.slb.Text=tr("speed")
 ecl.hp.Text=tr("shp")
 ecl.ds.Text=tr("sds")
@@ -1038,6 +1163,7 @@ nst.Text=ncp and tr("on") or tr("off")
 est.Text=esp and tr("on") or tr("off")
 wst.Text=spd and tr("on") or tr("off")
 ijst.Text=inj and tr("on") or tr("off")
+AU.st.Text=AU.on and tr("on") or tr("off")
 msl.Text=tr("msg")
 lnk.Text=URL
 ebn.TextColor3=en and C.text or C.muted
@@ -1047,6 +1173,9 @@ Position=en and U2(0,4,0,4) or U2(0.5,0,0,4),})
 end
 ctb.Activated:Connect(function()
 svw(vw=="cheats" and "home" or "cheats")
+end)
+AU.vtb.Activated:Connect(function()
+svw(vw=="visuals" and "home" or "visuals")
 end)
 gbt.Activated:Connect(function()
 gsc.Scale=0.85
@@ -1120,6 +1249,13 @@ row5.Activated:Connect(function()
 inj=not inj
 u5()
 end)
+local function u6()
+upd(AU.kn,AU.sw,AU.rs,AU.st,AU.on)
+end
+AU.r.Activated:Connect(function()
+setAura(not AU.on)
+u6()
+end)
 local function clb(x,y)
 local v=vp()
 return M.clamp(x,0,M.max(0,v.X-BW*scl)),M.clamp(y,0,M.max(0,v.Y-BH*scl))
@@ -1157,6 +1293,7 @@ end
 if spd then
 sps(false)
 end
+setAura(false)
 pcall(sbr,false)
 if gui and gui.Parent then
 gui:Destroy()
