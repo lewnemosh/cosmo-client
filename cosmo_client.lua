@@ -25,6 +25,7 @@ local THU={ key="black",dots={} }
 local AU={ on=false,open=false,kind="cubes",col="black",parts={},lights={},cfg={},dots={},tbs={} }
 local JC={ on=false,open=false,col="black",rings={},dots={} }
 local HD={ on=false,lock=false,act=nil,mvd=false,tap=-1,acc=0,frames=0,w=104,h=44 }
+local BTN={ lock=false,tap=-1,gen=0 }
 local function thmix(a,b,t)
 return RGB(M.floor(a.R*255*(1-t)+b.R*255*t+0.5),M.floor(a.G*255*(1-t)+b.G*255*t+0.5),M.floor(a.B*255*(1-t)+b.B*255*t+0.5))
 end
@@ -136,7 +137,7 @@ local BW,BH=108,50
 local btn=mk("TextButton",{
 AnchorPoint=V2(0,0),Size=UO(BW,BH),Position=UO(24,150),BackgroundColor3=C.surf,BorderSizePixel=0,Text="",ZIndex=5,},gui)
 corner(btn,15)
-stroke(btn,C.border)
+BTN.s=stroke(btn,C.border)
 local bsc=mk("UIScale",{ Scale=1 },btn)
 corner(mk("Frame",{
 AnchorPoint=V2(0,0.5),Position=U2(0,15,0.5,0),Size=UO(8,8),BackgroundColor3=C.accent,BorderSizePixel=0,},btn),4)
@@ -936,6 +937,7 @@ end
 if act then
 return
 end
+BTN.gen=BTN.gen+1
 mvd,act=false,input
 start=V2(input.Position.X,input.Position.Y)
 stp=btn.Position
@@ -947,15 +949,33 @@ if input.UserInputState~=Enum.UserInputState.End or act~=input then
 return
 end
 act=nil
-if not mvd then
-toggle()
-else
+if mvd then
+BTN.tap=-1
 TH.bt=anim(TH.bt,bsc,0.12,E.Quad,D.Out,{ Scale=scl })
+return
+end
+local now=os.clock()
+if BTN.tap>=0 and now-BTN.tap<=0.32 then
+BTN.tap=-1
+BTN.lock=not BTN.lock
+BTN.s.Color=BTN.lock and C.accent or C.border
+BTN.s.Thickness=BTN.lock and 2 or 1
+btn:SetAttribute("CMLocked",BTN.lock)
+else
+BTN.tap=now
+BTN.gen=BTN.gen+1
+local g=BTN.gen
+T.delay(0.34,function()
+if BTN.gen==g then
+BTN.tap=-1
+toggle()
+end
+end)
 end
 end)
 end)
 UIS.InputChanged:Connect(function(input)
-if not act then
+if not act or BTN.lock then
 return
 end
 if act.UserInputType==UT.Touch then
