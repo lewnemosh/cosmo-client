@@ -20,13 +20,37 @@ if type(_G.__CMCleanup)=="function" then
 pcall(_G.__CMCleanup)
 end
 local C={
-top=RGB(26,26,26),surf=RGB(30,30,30),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),}
+top=RGB(26,26,26),deep=RGB(22,22,22),surf=RGB(30,30,30),ctrl=RGB(32,32,32),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),sel=RGB(34,46,72),}
+local THU={ key="black",dots={} }
+local function thmix(a,b,t)
+return RGB(M.floor(a.R*255*(1-t)+b.R*255*t+0.5),M.floor(a.G*255*(1-t)+b.G*255*t+0.5),M.floor(a.B*255*(1-t)+b.B*255*t+0.5))
+end
+local function thsw(a)
+local b={ deep=RGB(21,21,21),top=RGB(25,25,25),surf=RGB(29,29,29),ctrl=RGB(33,33,33),border=RGB(66,66,66),off=RGB(78,78,78),sel=RGB(34,36,42),muted=RGB(148,148,148) }
+local t={ deep=0.10,top=0.12,surf=0.14,ctrl=0.16,border=0.35,off=0.25,sel=0.32,muted=0.18 }
+local c={ text=RGB(246,246,246),accent=a }
+for k,v in pairs(b) do
+c[k]=thmix(v,a,t[k])
+end
+return c
+end
+local THP={
+black={ dot=RGB(15,15,18),chk=RGB(255,255,255),ring=RGB(205,205,210),c={ top=RGB(26,26,26),deep=RGB(22,22,22),surf=RGB(30,30,30),ctrl=RGB(32,32,32),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),sel=RGB(34,46,72) } },
+red={ dot=RGB(255,72,72),chk=RGB(255,255,255),ring=RGB(255,185,185),c=thsw(RGB(255,72,72)) },
+orange={ dot=RGB(255,148,48),chk=RGB(35,22,8),ring=RGB(255,210,165),c=thsw(RGB(255,148,48)) },
+yellow={ dot=RGB(255,214,74),chk=RGB(38,30,5),ring=RGB(255,235,165),c=thsw(RGB(255,214,74)) },
+green={ dot=RGB(82,214,120),chk=RGB(8,32,17),ring=RGB(180,245,200),c=thsw(RGB(82,214,120)) },
+cyan={ dot=RGB(82,205,235),chk=RGB(6,30,38),ring=RGB(180,235,250),c=thsw(RGB(82,205,235)) },
+blue={ dot=RGB(82,142,255),chk=RGB(255,255,255),ring=RGB(180,205,255),c=thsw(RGB(82,142,255)) },
+purple={ dot=RGB(168,112,255),chk=RGB(255,255,255),ring=RGB(220,195,255),c=thsw(RGB(168,112,255)) },
+white={ dot=RGB(244,244,247),chk=RGB(24,24,28),ring=RGB(190,190,198),c=thsw(RGB(238,238,242)) },
+}
 local FT=Enum.Font.Gotham
 local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -107,7 +131,7 @@ return M.clamp(M.min(v.X/1280,v.Y/640),0.85,2.2)
 end
 local BW,BH=108,50
 local btn=mk("TextButton",{
-AnchorPoint=V2(0,0),Size=UO(BW,BH),Position=UO(24,150),BackgroundColor3=RGB(30,30,30),BorderSizePixel=0,Text="",ZIndex=5,},gui)
+AnchorPoint=V2(0,0),Size=UO(BW,BH),Position=UO(24,150),BackgroundColor3=C.surf,BorderSizePixel=0,Text="",ZIndex=5,},gui)
 corner(btn,15)
 stroke(btn,C.border)
 local bsc=mk("UIScale",{ Scale=1 },btn)
@@ -142,7 +166,7 @@ local mn=mk("Frame",{
 Position=U2(0.21,0,0,0),Size=U2(0.79,0,1,0),BackgroundTransparency=1,},pnl)
 local sr=mk("ScrollingFrame",{
 Position=UO(0,80),Size=U2(1,0,1,-92),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=U2(0,0,0,580),ScrollBarThickness=4,ScrollBarImageColor3=C.accent,ClipsDescendants=true,Visible=false,},mn)
-mk("TextLabel",{
+THU.logo=mk("TextLabel",{
 BackgroundTransparency=1,Position=U2(0,14,0,14),Size=U2(1,-28,0,26),Font=FB,TextSize=22,TextScaled=true,TextColor3=C.text,TextXAlignment=TX.Left,RichText=true,Text='<font color="#4589FF">Cosmo</font> Client',},sd)
 local ctb=mk("TextButton",{
 Position=U2(0,12,0,56),Size=U2(1,-24,0,40),BackgroundColor3=C.surf,BorderSizePixel=0,Font=FM,TextSize=16,TextColor3=C.text,Text=tr("cheats"),},sd)
@@ -155,7 +179,7 @@ stroke(avf,C.accent,2).Transparency=0.25
 mk("UICorner",{ CornerRadius=UDim.new(1,0) },mk("ImageLabel",{
 Size=U2(1,0,1,0),BackgroundTransparency=1,Image="rbxthumb://type=AvatarHeadShot&id="..tostring(LP.UserId).."&w=150&h=150",},avf))
 local gbt=mk("TextButton",{
-AnchorPoint=V2(1,1),Position=U2(1,-10,1,-16),Size=UO(30,30),BackgroundColor3=RGB(32,32,32),BorderSizePixel=0,Text="",},sd)
+AnchorPoint=V2(1,1),Position=U2(1,-10,1,-16),Size=UO(30,30),BackgroundColor3=C.ctrl,BorderSizePixel=0,Text="",},sd)
 corner(gbt,10)
 stroke(gbt,C.border)
 local gsc=mk("UIScale",{ Scale=1 },gbt)
@@ -204,7 +228,7 @@ local spd=false
 local spdBase,spdVal,spdSet=16,32,false
 local function sgear(parent)
 local b=mk("TextButton",{
-AnchorPoint=V2(1,0.5),Size=UO(30,30),BackgroundColor3=RGB(32,32,32),BorderSizePixel=0,Text="",},parent)
+AnchorPoint=V2(1,0.5),Size=UO(30,30),BackgroundColor3=C.ctrl,BorderSizePixel=0,Text="",},parent)
 corner(b,10)
 local bs=stroke(b,C.border)
 local ts={}
@@ -232,7 +256,7 @@ t.BackgroundColor3=on and C.accent or C.muted
 end
 end
 local em=mk("Frame",{
-Position=U2(0,24,0,0),Size=U2(1,-48,0,112),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},sr)
+Position=U2(0,24,0,0),Size=U2(1,-48,0,112),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},sr)
 corner(em,16)
 stroke(em,C.border)
 local function mkchk(par,y,k,key)
@@ -264,7 +288,7 @@ ecl.hp=mkchk(em,8,"shp","hp")
 ecl.ds=mkchk(em,42,"sds","ds")
 ecl.nm=mkchk(em,76,"snm","nm")
 local wm=mk("Frame",{
-Position=U2(0,24,0,0),Size=U2(1,-48,0,88),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},sr)
+Position=U2(0,24,0,0),Size=U2(1,-48,0,88),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},sr)
 corner(wm,16)
 stroke(wm,C.border)
 ecl.slb=mk("TextLabel",{
@@ -391,7 +415,7 @@ end)
 sldUp()
 lay()
 local pl=mk("Frame",{
-Position=U2(0,24,0,104),Size=U2(1,-48,0,64),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},mn)
+Position=U2(0,24,0,104),Size=U2(1,-48,0,64),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},mn)
 corner(pl,32)
 stroke(pl,C.border)
 local psc=mk("UIScale",{ Scale=1 },pl)
@@ -402,6 +426,42 @@ local ebn=mk("TextButton",{
 Size=U2(0.5,0,1,0),BackgroundTransparency=1,Text="English",Font=FM,TextSize=18,TextColor3=C.text,ZIndex=2,},pl)
 local rbn=mk("TextButton",{
 Position=U2(0.5,0,0,0),Size=U2(0.5,0,1,0),BackgroundTransparency=1,Text="Русский",Font=FM,TextSize=18,TextColor3=C.muted,ZIndex=2,},pl)
+THU.init=function()
+local tpl=mk("Frame",{
+Position=U2(0,24,0,180),Size=U2(1,-48,0,112),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},mn)
+THU.tpl=tpl
+corner(tpl,32)
+stroke(tpl,C.border)
+THU.tsc=mk("UIScale",{ Scale=0.92 },tpl)
+THU.label=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(20,12),Size=U2(1,-40,0,22),Font=FM,TextSize=16,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr("thm"),},tpl)
+local thr=mk("Frame",{
+AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,44),Size=U2(1,-20,0,48),BackgroundTransparency=1,},tpl)
+mk("UISizeConstraint",{ MaxSize=V2(350,48) },thr)
+for i,k in ipairs({"red","orange","yellow","green","cyan","blue","purple","white","black"}) do
+local key=k
+local p=THP[key]
+local cell=mk("TextButton",{
+BackgroundTransparency=1,Position=U2((i-1)/9,0,0,0),Size=U2(1/9,0,1,0),Text="",AutoButtonColor=false,},thr)
+local dot=mk("Frame",{
+AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,0),Size=UO(26,26),BackgroundColor3=p.dot,BorderSizePixel=0,},cell)
+dot:SetAttribute("CMDot",true)
+corner(dot,13)
+local ds=stroke(dot,p.ring,1.5)
+ds:SetAttribute("CMDot",true)
+ds.Transparency=0.5
+local ck=mk("TextLabel",{
+BackgroundTransparency=1,Size=U2(1,0,1,0),Font=FB,TextSize=15,TextColor3=p.chk,Text="✓",Visible=false,},dot)
+ck:SetAttribute("CMDot",true)
+table.insert(THU.dots,{ k=key,f=dot,s=ds,ck=ck,r=p.ring })
+cell.Activated:Connect(function()
+if THU.set then
+THU.set(key)
+end
+end)
+end
+end
+THU.init()
 local hm=mk("Frame",{
 Position=U2(0,24,0,84),Size=U2(1,-48,1,-104),BackgroundTransparency=1,},mn)
 local hsc=mk("UIScale",{ Scale=1 },hm)
@@ -421,6 +481,54 @@ local t=Tw:Create(obj,TI(time,style,dir),props)
 t:Play()
 return t
 end
+THU.set=function(k)
+local p=THP[k]
+if not p then
+return
+end
+local CK={"top","deep","surf","ctrl","border","text","muted","accent","off","sel"}
+local old={}
+for _,n in ipairs(CK) do
+old[n]=C[n]
+end
+for _,n in ipairs(CK) do
+C[n]=p.c[n]
+end
+local function rp(o,prop)
+local v=o[prop]
+for _,n in ipairs(CK) do
+if v==old[n] then
+o[prop]=C[n]
+return
+end
+end
+end
+for _,d in ipairs(gui:GetDescendants()) do
+if not d:GetAttribute("CMDot") then
+if d:IsA("GuiObject") then
+rp(d,"BackgroundColor3")
+if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+rp(d,"TextColor3")
+end
+elseif d:IsA("UIStroke") then
+rp(d,"Color")
+end
+if d:IsA("ScrollingFrame") then
+rp(d,"ScrollBarImageColor3")
+end
+end
+end
+local a=C.accent
+THU.logo.RichText=string.format('<font color="#%02X%02X%02X">Cosmo</font> Client',M.floor(a.R*255+0.5),M.floor(a.G*255+0.5),M.floor(a.B*255+0.5))
+THU.key=k
+for _,d in ipairs(THU.dots) do
+local on=d.k==k
+d.ck.Visible=on
+Tw:Create(d.f,TI(0.16,E.Back,D.Out),{ Size=UO(on and 29 or 26,on and 29 or 26),BackgroundTransparency=on and 0 or 0.12 }):Play()
+Tw:Create(d.s,TI(0.16,E.Quad,D.Out),{ Color=on and RGB(255,255,255) or d.r,Thickness=on and 2.5 or 1.5,Transparency=on and 0 or 0.5 }):Play()
+end
+end
+THU.set("black")
 local function fit()
 local v=vp()
 local m=M.max(10,M.floor(M.min(v.X,v.Y)*0.035))
@@ -884,6 +992,7 @@ local ch=v=="cheats"
 local st=v=="settings"
 sr.Visible=ch
 pl.Visible=st
+THU.tpl.Visible=st
 hm.Visible=not ch and not st
 if ch then
 r1c.Scale=0.92
@@ -899,11 +1008,13 @@ TH.r5=anim(TH.r5,r5c,0.2,E.Back,D.Out,{ Scale=1 })
 elseif st then
 psc.Scale=0.92
 TH.pl=anim(TH.pl,psc,0.2,E.Back,D.Out,{ Scale=1 })
+THU.tsc.Scale=0.92
+TH.pt=anim(TH.pt,THU.tsc,0.2,E.Back,D.Out,{ Scale=1 })
 else
 hsc.Scale=0.92
 TH.hm=anim(TH.hm,hsc,0.22,E.Back,D.Out,{ Scale=1 })
 end
-Tw:Create(ctb,TI(0.18),{ BackgroundColor3=ch and RGB(34,46,72) or C.surf,TextColor3=ch and C.accent or C.text }):Play()
+Tw:Create(ctb,TI(0.18),{ BackgroundColor3=ch and C.sel or C.surf,TextColor3=ch and C.accent or C.text }):Play()
 Tw:Create(cts,TI(0.18),{ Color=ch and C.accent or C.border }):Play()
 gcol(st and C.accent or C.muted)
 end
@@ -921,6 +1032,7 @@ ecl.slb.Text=tr("speed")
 ecl.hp.Text=tr("shp")
 ecl.ds.Text=tr("sds")
 ecl.nm.Text=tr("snm")
+THU.label.Text=tr("thm")
 sts.Text=flg and tr("on") or tr("off")
 nst.Text=ncp and tr("on") or tr("off")
 est.Text=esp and tr("on") or tr("off")
