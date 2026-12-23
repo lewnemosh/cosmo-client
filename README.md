@@ -1,6 +1,6 @@
 # Cosmo Client
 
-GUI-скрипт для Roblox (Delta Executor): перетаскиваемая кнопка `menu`, панель с блюром, вкладка `Cheats` с `Fly`, `Noclip` и `ESP`, настройки языка EN/RU, приветствие и копирование Discord-ссылки.
+GUI-скрипт для Roblox (Delta Executor): перетаскиваемая кнопка `menu`, панель с блюром, вкладка `Cheats` с `Fly`, `Noclip`, `ESP` и `Speed` (x2), настройки языка EN/RU, приветствие и копирование Discord-ссылки.
 
 ## Запуск в Delta
 
