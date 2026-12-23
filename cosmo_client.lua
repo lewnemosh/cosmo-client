@@ -52,7 +52,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },jmp={ en="Jump Circle",ru="Круг прыжка" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },jmp={ en="Jump Circle",ru="Круг прыжка" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },trc={ en="Tracers",ru="Трейсеры" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -233,7 +233,7 @@ local row5,r5s,ijb,r5c,ijst,ijsw,ijkb=mr(468,"inf")
 AU.r,AU.rs,AU.lb,AU.sc,AU.st,AU.sw,AU.kn=mr(4,"aura",AU.vsr)
 JC.r,JC.rs,JC.lb,JC.sc,JC.st,JC.sw,JC.kn=mr(116,"jmp",AU.vsr)
 local eOpen,sOpen=false,false
-local eo={ hp=true,ds=true,nm=true }
+local eo={ hp=true,ds=true,nm=true,tr=true,trc={} }
 local spd=false
 local spdBase,spdVal,spdSet=16,32,false
 local function sgear(parent)
@@ -255,9 +255,10 @@ corner(rg,7)
 local rs=stroke(rg,C.muted,2)
 return b,bs,ts,rs
 end
-local GE={}
+local GE={ fbase=55,fval=55,open=false }
 GE.e,GE.eb,GE.et,GE.er=sgear(sr)
 GE.s,GE.sb,GE.st,GE.sr=sgear(sr)
+GE.f,GE.fb,GE.ft,GE.fr=sgear(sr)
 AU.ge,AU.gsb,AU.gts,AU.gsr=sgear(AU.vsr)
 AU.ge.Position=U2(1,-114,0,56)
 JC.ge,JC.gsb,JC.gts,JC.gsr=sgear(AU.vsr)
@@ -395,7 +396,7 @@ AU.vsr.CanvasSize=U2(0,0,0,y+12)
 end
 AU.lay()
 local em=mk("Frame",{
-Position=U2(0,24,0,0),Size=U2(1,-48,0,112),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},sr)
+Position=U2(0,24,0,0),Size=U2(1,-48,0,148),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},sr)
 corner(em,16)
 stroke(em,C.border)
 local function mkchk(par,y,k,key)
@@ -418,6 +419,9 @@ end
 b.Activated:Connect(function()
 eo[key]=not eo[key]
 up()
+if key=="tr" and eo.trset then
+eo.trset(eo[key])
+end
 end)
 up()
 return lb
@@ -426,6 +430,7 @@ local ecl={}
 ecl.hp=mkchk(em,8,"shp","hp")
 ecl.ds=mkchk(em,42,"sds","ds")
 ecl.nm=mkchk(em,76,"snm","nm")
+ecl.tr=mkchk(em,110,"trc","tr")
 local wm=mk("Frame",{
 Position=U2(0,24,0,0),Size=U2(1,-48,0,88),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},sr)
 corner(wm,16)
@@ -486,21 +491,90 @@ sr.ScrollingEnabled=false
 sldSet(inp.Position.X)
 end
 end)
+GE.fm=mk("Frame",{
+Position=U2(0,24,0,0),Size=U2(1,-48,0,88),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},sr)
+corner(GE.fm,16)
+stroke(GE.fm,C.border)
+GE.flb=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(16,8),Size=U2(1,-110,0,20),Font=FM,TextSize=16,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr("speed"),},GE.fm)
+GE.fsv=mk("TextLabel",{
+BackgroundTransparency=1,AnchorPoint=V2(1,0),Position=U2(1,-16,0,8),Size=UO(84,20),Font=FM,TextSize=16,TextColor3=C.accent,TextXAlignment=TX.Right,Text="55",},GE.fm)
+GE.ftrk=mk("TextButton",{
+BackgroundTransparency=1,Position=UO(16,34),Size=U2(1,-32,0,28),Text="",},GE.fm)
+GE.ftrb=mk("Frame",{
+AnchorPoint=V2(0,0.5),Position=U2(0,0,0.5,0),Size=U2(1,0,0,8),BackgroundColor3=C.off,BorderSizePixel=0,},GE.ftrk)
+corner(GE.ftrb,4)
+GE.ftrf=mk("Frame",{
+AnchorPoint=V2(0,0.5),Position=U2(0,0,0.5,0),Size=U2(0,0,0,8),BackgroundColor3=C.accent,BorderSizePixel=0,},GE.ftrk)
+corner(GE.ftrf,4)
+GE.fskn=mk("Frame",{
+AnchorPoint=V2(0.5,0.5),Position=U2(0,0,0.5,0),Size=UO(20,20),BackgroundColor3=C.text,BorderSizePixel=0,},GE.ftrk)
+corner(GE.fskn,10)
+GE.fmn=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(16,64),Size=UO(60,16),Font=FT,TextSize=12,TextColor3=C.muted,TextXAlignment=TX.Left,Text="55",},GE.fm)
+GE.fmx=mk("TextLabel",{
+BackgroundTransparency=1,AnchorPoint=V2(1,0),Position=U2(1,-16,0,64),Size=UO(60,16),Font=FT,TextSize=12,TextColor3=C.muted,TextXAlignment=TX.Right,Text="100",},GE.fm)
+GE.fldUp=function()
+local lo,hi=GE.fbase,100
+if GE.fval<lo then
+GE.fval=lo
+elseif GE.fval>hi then
+GE.fval=hi
+end
+GE.fval=M.floor(GE.fval+0.5)
+local f=(GE.fval-lo)/M.max(hi-lo,1)
+GE.ftrf.Size=U2(f,0,0,8)
+GE.fskn.Position=U2(f,0,0.5,0)
+GE.fsv.Text=tostring(GE.fval)
+GE.fmn.Text=tostring(lo)
+GE.fmx.Text=tostring(hi)
+end
+GE.fldSet=function(x)
+local ax=GE.ftrk.AbsolutePosition.X
+local aw=GE.ftrk.AbsoluteSize.X
+local a=M.clamp((x-ax)/M.max(aw,1),0,1)
+GE.fval=M.floor(GE.fbase+(100-GE.fbase)*a+0.5)
+GE.fldUp()
+end
+ecl.fdrag=nil
+GE.ftrk.InputBegan:Connect(function(inp)
+if inp.UserInputType==UT.MouseButton1 or inp.UserInputType==UT.Touch then
+ecl.fdrag=inp
+sr.ScrollingEnabled=false
+GE.fldSet(inp.Position.X)
+end
+end)
 UIS.InputChanged:Connect(function(inp)
 if ecl.drag and inp==ecl.drag then
 sldSet(inp.Position.X)
+end
+if ecl.fdrag and inp==ecl.fdrag then
+GE.fldSet(inp.Position.X)
 end
 end)
 UIS.InputEnded:Connect(function(inp)
 if inp==ecl.drag then
 ecl.drag=nil
 sr.ScrollingEnabled=true
+elseif inp==ecl.fdrag then
+ecl.fdrag=nil
+sr.ScrollingEnabled=true
 end
 end)
 local function lay()
 local y=4
 row.Position=U2(0,24,0,y)
-y+=116
+GE.f.Position=U2(1,-114,0,y+52)
+y+=104
+if GE.open then
+y+=6
+GE.fm.Position=U2(0,24,0,y)
+GE.fm.Visible=true
+y+=88
+else
+GE.fm.Visible=false
+end
+y+=12
 row2.Position=U2(0,24,0,y)
 y+=116
 row3.Position=U2(0,24,0,y)
@@ -510,7 +584,7 @@ if eOpen then
 y+=6
 em.Position=U2(0,24,0,y)
 em.Visible=true
-y+=112
+y+=148
 else
 em.Visible=false
 end
@@ -530,6 +604,11 @@ y+=12
 row5.Position=U2(0,24,0,y)
 sr.CanvasSize=U2(0,0,0,y+112)
 end
+GE.f.Activated:Connect(function()
+GE.open=not GE.open
+gset(GE.open,GE.fb,GE.ft,GE.fr)
+lay()
+end)
 GE.e.Activated:Connect(function()
 eOpen=not eOpen
 gset(eOpen,GE.eb,GE.et,GE.er)
@@ -552,6 +631,7 @@ end
 lay()
 end)
 sldUp()
+GE.fldUp()
 lay()
 local pl=mk("Frame",{
 Position=U2(0,24,0,104),Size=U2(1,-48,0,64),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},mn)
@@ -780,7 +860,6 @@ btn.Position=UO(
 M.clamp(stp.X.Offset+d.X,0,M.max(0,v.X-dsz.X)),M.clamp(stp.Y.Offset+d.Y,0,M.max(0,v.Y-dsz.Y))
 )
 end)
-local SP=55
 local flg,fcn,jmu,ctr=false,nil,0,nil
 local inj=false
 local function gct()
@@ -905,7 +984,7 @@ if os.clock()<jmu then
 dir += UP
 end
 end
-vel.Velocity=dir.Magnitude>0.001 and dir.Unit*SP or Z
+vel.Velocity=dir.Magnitude>0.001 and dir.Unit*GE.fval or Z
 gyro.CFrame=cc
 end)
 end
@@ -1004,8 +1083,71 @@ snc()
 end
 end
 local esp,eid,ebx,etg=false,0,{},{}
+eo.tcon=nil
+eo.trclear=function()
+for _,f in pairs(eo.trc) do
+f:Destroy()
+end
+eo.trc={}
+end
+eo.trup=function()
+local cam=workspace.CurrentCamera
+if not cam then
+return
+end
+local v=vp()
+local sx,sy=v.X*0.5,v.Y
+local seen={}
+for _,p in ipairs(Players:GetPlayers()) do
+if p~=LP then
+seen[p]=true
+local ch=p.Character
+local hrp=ch and ch:FindFirstChild("HumanoidRootPart")
+if hrp then
+local sp,on=cam:WorldToViewportPoint(hrp.Position)
+local dx,dy=(sp.X or 0)-sx,(sp.Y or 0)-sy
+local f=eo.trc[p]
+if not f or not f.Parent then
+f=mk("Frame",{
+Name="CMTracer",AnchorPoint=V2(0,0.5),BackgroundColor3=RGB(255,255,255),BorderSizePixel=0,ZIndex=2,
+},gui)
+eo.trc[p]=f
+end
+f.Position=UO(sx,sy)
+f.Size=UO(M.sqrt(dx*dx+dy*dy),2)
+f.Rotation=M.deg(M.atan2(dy,dx))
+f.Visible=on~=false and (dx*dx+dy*dy)>0.0001
+elseif eo.trc[p] then
+eo.trc[p]:Destroy()
+eo.trc[p]=nil
+end
+end
+end
+for p,f in pairs(eo.trc) do
+if not seen[p] then
+f:Destroy()
+eo.trc[p]=nil
+end
+end
+end
+eo.trset=function(on)
+if eo.tcon then
+eo.tcon:Disconnect()
+eo.tcon=nil
+end
+eo.trclear()
+if on and esp then
+eo.trup()
+eo.tcon=Run.RenderStepped:Connect(function()
+if esp and eo.tr then
+eo.trup()
+end
+end)
+end
+end
 local function sesp()
 esp=false
+eo.trset(false)
 eid+=1
 for _,b in pairs(ebx) do
 b:Destroy()
@@ -1091,6 +1233,7 @@ end
 T.wait(0.2)
 end
 end)
+eo.trset(eo.tr)
 end
 local function sps(v)
 spd=v
@@ -1680,6 +1823,8 @@ ecl.slb.Text=tr("speed")
 ecl.hp.Text=tr("shp")
 ecl.ds.Text=tr("sds")
 ecl.nm.Text=tr("snm")
+ecl.tr.Text=tr("trc")
+GE.flb.Text=tr("speed")
 THU.label.Text=tr("thm")
 sts.Text=flg and tr("on") or tr("off")
 nst.Text=ncp and tr("on") or tr("off")
@@ -1815,6 +1960,7 @@ inj=false
 spf()
 ncp=false
 snc()
+eo.trset(false)
 if esp then
 sesp()
 end
