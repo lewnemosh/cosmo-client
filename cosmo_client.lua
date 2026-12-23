@@ -23,7 +23,7 @@ local C={
 top=RGB(26,26,26),deep=RGB(22,22,22),surf=RGB(30,30,30),ctrl=RGB(32,32,32),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),sel=RGB(34,46,72),}
 local THU={ key="black",dots={} }
 local AU={ on=false,open=false,kind="cubes",col="black",parts={},lights={},cfg={},dots={},tbs={} }
-local JC={ on=false,open=false,col="white",rings={},dots={} }
+local JC={ on=false,open=false,col="black",rings={},dots={} }
 local function thmix(a,b,t)
 return RGB(M.floor(a.R*255*(1-t)+b.R*255*t+0.5),M.floor(a.G*255*(1-t)+b.G*255*t+0.5),M.floor(a.B*255*(1-t)+b.B*255*t+0.5))
 end
@@ -1423,7 +1423,7 @@ setAura(true)
 end
 end
 JC.getc=function()
-local p=THP[JC.col] or THP.white
+local p=THP[JC.col] or THP.black
 return p.dot
 end
 JC.ground=function(ch,hrp)
@@ -1482,6 +1482,11 @@ local hrp=ch:FindFirstChild("HumanoidRootPart")
 if not hrp then
 return
 end
+local now=os.clock()
+if JC.last and now-JC.last<0.35 then
+return
+end
+JC.last=now
 local gy=JC.ground(ch,hrp)
 local col=JC.getc()
 local parts={}
@@ -1593,6 +1598,7 @@ end)
 end
 else
 JC.on=false
+JC.last=nil
 if JC.jconn then
 JC.jconn:Disconnect()
 JC.jconn=nil
