@@ -23,6 +23,7 @@ local C={
 top=RGB(26,26,26),deep=RGB(22,22,22),surf=RGB(30,30,30),ctrl=RGB(32,32,32),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),sel=RGB(34,46,72),}
 local THU={ key="black",dots={} }
 local AU={ on=false,open=false,kind="cubes",col="black",parts={},lights={},cfg={},dots={},tbs={} }
+local JC={ on=false,open=false,col="white",rings={},dots={} }
 local function thmix(a,b,t)
 return RGB(M.floor(a.R*255*(1-t)+b.R*255*t+0.5),M.floor(a.G*255*(1-t)+b.G*255*t+0.5),M.floor(a.B*255*(1-t)+b.B*255*t+0.5))
 end
@@ -51,7 +52,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },jmp={ en="Jump Circle",ru="Круг прыжка" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -230,6 +231,7 @@ local row3,r3s,elb,r3c,est,esw,ekb=mr(236,"esp")
 local row4,r4s,wlb,r4c,wst,wsw,wkb=mr(352,"speed")
 local row5,r5s,ijb,r5c,ijst,ijsw,ijkb=mr(468,"inf")
 AU.r,AU.rs,AU.lb,AU.sc,AU.st,AU.sw,AU.kn=mr(4,"aura",AU.vsr)
+JC.r,JC.rs,JC.lb,JC.sc,JC.st,JC.sw,JC.kn=mr(116,"jmp",AU.vsr)
 local eOpen,sOpen=false,false
 local eo={ hp=true,ds=true,nm=true }
 local spd=false
@@ -258,6 +260,8 @@ GE.e,GE.eb,GE.et,GE.er=sgear(sr)
 GE.s,GE.sb,GE.st,GE.sr=sgear(sr)
 AU.ge,AU.gsb,AU.gts,AU.gsr=sgear(AU.vsr)
 AU.ge.Position=U2(1,-114,0,56)
+JC.ge,JC.gsb,JC.gts,JC.gsr=sgear(AU.vsr)
+JC.ge.Position=U2(1,-114,0,168)
 local function gset(on,bs,ts,rs)
 bs.Color=on and C.accent or C.border
 rs.Color=on and C.accent or C.muted
@@ -268,8 +272,12 @@ end
 AU.ge.Activated:Connect(function()
 AU.open=not AU.open
 gset(AU.open,AU.gsb,AU.gts,AU.gsr)
-AU.cm.Visible=AU.open
-AU.vsr.CanvasSize=U2(0,0,0,AU.open and 302 or 116)
+AU.lay()
+end)
+JC.ge.Activated:Connect(function()
+JC.open=not JC.open
+gset(JC.open,JC.gsb,JC.gts,JC.gsr)
+AU.lay()
 end)
 AU.cinit=function()
 AU.cm=mk("Frame",{
@@ -330,6 +338,62 @@ end)
 end
 end
 AU.cinit()
+JC.cinit=function()
+JC.cm=mk("Frame",{
+Position=U2(0,24,0,226),Size=U2(1,-48,0,88),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},AU.vsr)
+corner(JC.cm,16)
+stroke(JC.cm,C.border)
+JC.cl=mk("TextLabel",{
+BackgroundTransparency=1,Position=UO(20,10),Size=U2(1,-40,0,20),Font=FM,TextSize=15,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr("clr"),},JC.cm)
+local jcr=mk("Frame",{
+AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,38),Size=U2(1,-20,0,48),BackgroundTransparency=1,},JC.cm)
+mk("UISizeConstraint",{ MaxSize=V2(350,48) },jcr)
+for i,k in ipairs({"red","orange","yellow","green","cyan","blue","purple","white","black"}) do
+local key=k
+local p=THP[key]
+local cell=mk("TextButton",{
+BackgroundTransparency=1,Position=U2((i-1)/9,0,0,0),Size=U2(1/9,0,1,0),Text="",AutoButtonColor=false,},jcr)
+local on=key==JC.col
+local dot=mk("Frame",{
+AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,0),Size=UO(on and 29 or 26,on and 29 or 26),BackgroundColor3=p.dot,BorderSizePixel=0,BackgroundTransparency=on and 0 or 0.12,},cell)
+dot:SetAttribute("CMDot",true)
+corner(dot,13)
+local ds=stroke(dot,on and RGB(255,255,255) or p.ring,on and 2.5 or 1.5)
+ds:SetAttribute("CMDot",true)
+ds.Transparency=on and 0 or 0.5
+local ck=mk("TextLabel",{
+BackgroundTransparency=1,Size=U2(1,0,1,0),Font=FB,TextSize=15,TextColor3=p.chk,Text="✓",Visible=on,},dot)
+ck:SetAttribute("CMDot",true)
+table.insert(JC.dots,{ k=key,f=dot,s=ds,ck=ck,r=p.ring })
+cell.Activated:Connect(function()
+JC.pick(key)
+end)
+end
+end
+JC.cinit()
+AU.lay=function()
+local y=116
+if AU.open then
+AU.cm.Visible=true
+AU.cm.Position=U2(0,24,0,114)
+y=302
+else
+AU.cm.Visible=false
+end
+JC.r.Position=U2(0,24,0,y)
+JC.ge.Position=U2(1,-114,0,y+52)
+y=y+104
+if JC.open then
+y=y+12
+JC.cm.Position=U2(0,24,0,y)
+JC.cm.Visible=true
+y=y+88
+else
+JC.cm.Visible=false
+end
+AU.vsr.CanvasSize=U2(0,0,0,y+12)
+end
+AU.lay()
 local em=mk("Frame",{
 Position=U2(0,24,0,0),Size=U2(1,-48,0,112),BackgroundColor3=C.deep,BorderSizePixel=0,Visible=false,},sr)
 corner(em,16)
@@ -1358,6 +1422,189 @@ setAura(false)
 setAura(true)
 end
 end
+JC.getc=function()
+local p=THP[JC.col] or THP.white
+return p.dot
+end
+JC.ground=function(ch,hrp)
+local ok,gy=pcall(function()
+if not workspace.Raycast then
+return nil
+end
+local rp=RaycastParams.new()
+rp.FilterDescendantsInstances={ ch }
+local hit=workspace:Raycast(hrp.Position,V3(0,-16,0),rp)
+return hit and hit.Position.Y or nil
+end)
+if ok and type(gy)=="number" then
+return gy
+end
+return hrp.Position.Y-2.6
+end
+JC.recolor=function()
+local col=JC.getc()
+for _,ring in ipairs(JC.rings) do
+for _,p in ipairs(ring.parts) do
+if p then
+p.Color=col
+end
+end
+end
+end
+JC.pick=function(k)
+if not THP[k] then
+return
+end
+JC.col=k
+JC.recolor()
+for _,d in ipairs(JC.dots) do
+local on=d.k==k
+d.ck.Visible=on
+Tw:Create(d.f,TI(0.16,E.Back,D.Out),{ Size=UO(on and 29 or 26,on and 29 or 26),BackgroundTransparency=on and 0 or 0.12 }):Play()
+Tw:Create(d.s,TI(0.16,E.Quad,D.Out),{ Color=on and RGB(255,255,255) or d.r,Thickness=on and 2.5 or 1.5,Transparency=on and 0 or 0.5 }):Play()
+end
+end
+JC.clear=function()
+for _,ring in ipairs(JC.rings) do
+for _,p in ipairs(ring.parts) do
+if p and p.Parent then
+p:Destroy()
+end
+end
+end
+JC.rings={}
+end
+JC.spawn=function(ch)
+if not JC.on or not ch then
+return
+end
+local hrp=ch:FindFirstChild("HumanoidRootPart")
+if not hrp then
+return
+end
+local gy=JC.ground(ch,hrp)
+local col=JC.getc()
+local parts={}
+local n,r=28,3.3
+local step=2*M.pi/n
+local seg=2*M.sin(M.pi/n)*r*1.12
+for i=1,n do
+local a=(i-1)*step
+local p=Instance.new("Part")
+p.Name="CMJumpCircle"
+p.Size=V3(0.34,0.08,seg)
+p.Anchored=true
+p.CanCollide=false
+p.CanTouch=false
+p.CanQuery=false
+p.CastShadow=false
+p.Material=Enum.Material.Neon
+p.Color=col
+p.Transparency=0.15
+p.TopSurface=Enum.SurfaceType.Smooth
+p.BottomSurface=Enum.SurfaceType.Smooth
+p.CFrame=CFrame.new(hrp.Position.X+M.cos(a)*r,gy+0.07,hrp.Position.Z+M.sin(a)*r)*CFrame.Angles(0,-a,0)
+p.Parent=workspace
+parts[i]=p
+end
+local ring={ parts=parts }
+table.insert(JC.rings,ring)
+while #JC.rings>6 do
+local old=table.remove(JC.rings,1)
+for _,p in ipairs(old.parts) do
+if p and p.Parent then
+p:Destroy()
+end
+end
+end
+T.delay(2.8,function()
+if not JC.on then
+return
+end
+local alive=false
+for _,rr in ipairs(JC.rings) do
+if rr==ring then
+alive=true
+break
+end
+end
+if not alive then
+return
+end
+for _,p in ipairs(parts) do
+if p and p.Parent then
+Tw:Create(p,TI(0.8,E.Quad,D.In),{ Transparency=1 }):Play()
+end
+end
+end)
+T.delay(3.7,function()
+for i=#JC.rings,1,-1 do
+if JC.rings[i]==ring then
+table.remove(JC.rings,i)
+for _,p in ipairs(parts) do
+if p and p.Parent then
+p:Destroy()
+end
+end
+break
+end
+end
+end)
+end
+JC.bind=function(ch)
+if JC.jconn then
+JC.jconn:Disconnect()
+JC.jconn=nil
+end
+JC.hum=nil
+if not JC.on or not ch then
+return
+end
+local hum=ch:FindFirstChildOfClass("Humanoid")
+if not hum then
+T.spawn(function()
+local h=ch:WaitForChild("Humanoid",5)
+if JC.on and h and LP.Character==ch then
+JC.bind(ch)
+end
+end)
+return
+end
+JC.hum=hum
+JC.jconn=hum.Jumping:Connect(function()
+if JC.on and LP.Character==ch then
+JC.spawn(ch)
+end
+end)
+end
+JC.set=function(v)
+if v then
+if JC.on then
+return
+end
+JC.on=true
+JC.bind(LP.Character)
+if not JC.cach then
+JC.cach=LP.CharacterAdded:Connect(function(ch)
+if JC.on then
+JC.bind(ch)
+end
+end)
+end
+else
+JC.on=false
+if JC.jconn then
+JC.jconn:Disconnect()
+JC.jconn=nil
+end
+if JC.cach then
+JC.cach:Disconnect()
+JC.cach=nil
+end
+JC.hum=nil
+JC.clear()
+end
+end
 local vw="home"
 local function gcol(col)
 for _,part in ipairs(gps) do
@@ -1421,6 +1668,8 @@ AU.cub.Text=tr("cubes")
 AU.rng.Text=tr("ring")
 AU.wng.Text=tr("wings")
 AU.cl.Text=tr("clr")
+JC.lb.Text=tr("jmp")
+JC.cl.Text=tr("clr")
 ecl.slb.Text=tr("speed")
 ecl.hp.Text=tr("shp")
 ecl.ds.Text=tr("sds")
@@ -1432,6 +1681,7 @@ est.Text=esp and tr("on") or tr("off")
 wst.Text=spd and tr("on") or tr("off")
 ijst.Text=inj and tr("on") or tr("off")
 AU.st.Text=AU.on and tr("on") or tr("off")
+JC.st.Text=JC.on and tr("on") or tr("off")
 msl.Text=tr("msg")
 lnk.Text=URL
 ebn.TextColor3=en and C.text or C.muted
@@ -1524,6 +1774,10 @@ AU.r.Activated:Connect(function()
 setAura(not AU.on)
 u6()
 end)
+JC.r.Activated:Connect(function()
+JC.set(not JC.on)
+upd(JC.kn,JC.sw,JC.rs,JC.st,JC.on)
+end)
 local function clb(x,y)
 local v=vp()
 return M.clamp(x,0,M.max(0,v.X-BW*scl)),M.clamp(y,0,M.max(0,v.Y-BH*scl))
@@ -1562,6 +1816,7 @@ if spd then
 sps(false)
 end
 setAura(false)
+JC.set(false)
 pcall(sbr,false)
 if gui and gui.Parent then
 gui:Destroy()
