@@ -1104,8 +1104,27 @@ seen[p]=true
 local ch=p.Character
 local hrp=ch and ch:FindFirstChild("HumanoidRootPart")
 if hrp then
+local cc=cam.CFrame
+local cp=hrp.Position-cc.Position
+local front=cp:Dot(cc.LookVector)
+local dx,dy
+if front>0.05 then
 local sp=cam:WorldToViewportPoint(hrp.Position)
-local dx,dy=(sp.X or sx)-sx,(sp.Y or sy)-sy
+dx,dy=(sp.X or sx)-sx,(sp.Y or sy)-sy
+else
+local bx=cp:Dot(cc.RightVector)
+local by=M.max(-cp:Dot(cc.UpVector)*0.35,0)+(-front)*0.35
+local bl=M.sqrt(bx*bx+by*by)
+if bl<0.001 then
+bx,by=0,1
+else
+bx,by=bx/bl,by/bl
+end
+local ex=bx>0 and (v.X-sx)/bx or bx<0 and sx/(-bx) or 1e9
+local ey=by>0 and (v.Y-sy)/by or by<0 and sy/(-by) or 1e9
+local el=M.min(ex,ey)
+dx,dy=bx*el,by*el
+end
 local len=M.sqrt(dx*dx+dy*dy)
 local f=eo.trc[p]
 if not f or not f.Parent then
@@ -1117,7 +1136,7 @@ end
 f.Position=UO(sx+dx*0.5,sy+dy*0.5)
 f.Size=UO(len,2)
 f.Rotation=M.deg(M.atan2(dy,dx))
-f.Visible=(sp.Z==nil or sp.Z>0) and len>0.001
+f.Visible=len>0.001
 elseif eo.trc[p] then
 eo.trc[p]:Destroy()
 eo.trc[p]=nil
