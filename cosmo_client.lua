@@ -1544,7 +1544,7 @@ p.Parent=workspace
 AU.parts[i]=p
 end
 elseif AU.kind=="scan" then
-AU.cfg={ h=6.4,y0=-3.2,sp=1.5 }
+AU.cfg={ h=5.8,y0=-2.6,sp=1.5 }
 for i=1,4 do
 local front=i>2
 local dir=i%2==1 and 1 or -1
