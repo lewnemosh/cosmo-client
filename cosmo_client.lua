@@ -2,13 +2,14 @@ local Players=game:GetService("Players")
 local UIS=game:GetService("UserInputService")
 local Run=game:GetService("RunService")
 local Tw=game:GetService("TweenService")
-local CoreGui=game:GetService("CoreGui")
-local Lighting=game:GetService("Lighting")
+local CG=game:GetService("CoreGui")
+local LT=game:GetService("Lighting")
 local LP=Players.LocalPlayer
-local UP=Vector3.new(0,1,0)
 local U2,UO=UDim2.new,UDim2.fromOffset
 local RGB=Color3.fromRGB
 local V2,V3=Vector2.new,Vector3.new
+local UP=V3(0,1,0)
+local M,T,Z=math,task,Vector3.zero
 local TI=TweenInfo.new
 local UT,KC,TX=Enum.UserInputType,Enum.KeyCode,Enum.TextXAlignment
 if not LP then
@@ -19,13 +20,13 @@ if type(_G.__CMCleanup)=="function" then
 pcall(_G.__CMCleanup)
 end
 local C={
-top=RGB(26,26,26),bot=RGB(16,16,16),surf=RGB(30,30,30),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),}
-local FONT=Enum.Font.Gotham
-local FONT_M=Enum.Font.GothamMedium
-local FONT_B=Enum.Font.GothamBold
+top=RGB(26,26,26),surf=RGB(30,30,30),border=RGB(58,58,58),text=RGB(244,244,244),muted=RGB(142,142,142),accent=RGB(69,137,255),off=RGB(72,72,72),}
+local FT=Enum.Font.Gotham
+local FM=Enum.Font.GothamMedium
+local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },noclip={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -75,13 +76,13 @@ if not atd then
 pcall(function()
 if type(gethui)=="function" then
 local h=gethui()
-if h and typeof(h)=="Instance" and tpr(h) then
+if h and tpr(h) then
 atd=true
 end
 end
 end)
 end
-if not atd and tpr(CoreGui) then
+if not atd and tpr(CG) then
 atd=true
 end
 if not atd then
@@ -99,70 +100,70 @@ return cam.ViewportSize
 end
 return V2(1280,720)
 end
-local scale=1
+local scl=1
 local function csc()
 local v=vp()
-return math.clamp(math.min(v.X/1280,v.Y/640),0.85,2.2)
+return M.clamp(M.min(v.X/1280,v.Y/640),0.85,2.2)
 end
 local BW,BH=108,50
 local btn=mk("TextButton",{
-AnchorPoint=V2(0,0),Size=UO(BW,BH),Position=UO(24,150),BackgroundColor3=RGB(30,30,30),BorderSizePixel=0,AutoButtonColor=false,Text="",Active=true,ZIndex=5,},gui)
+AnchorPoint=V2(0,0),Size=UO(BW,BH),Position=UO(24,150),BackgroundColor3=RGB(30,30,30),BorderSizePixel=0,Text="",ZIndex=5,},gui)
 corner(btn,15)
 stroke(btn,C.border)
-local btnScale=mk("UIScale",{ Scale=1 },btn)
+local bsc=mk("UIScale",{ Scale=1 },btn)
 local dot=mk("Frame",{
 AnchorPoint=V2(0,0.5),Position=U2(0,15,0.5,0),Size=UO(8,8),BackgroundColor3=C.accent,BorderSizePixel=0,},btn)
 corner(dot,4)
 local blb=mk("TextLabel",{
-BackgroundTransparency=1,Position=UO(31,0),Size=U2(1,-31,1,0),Font=FONT_B,TextSize=18,TextColor3=C.text,TextXAlignment=TX.Left,Text="menu",},btn)
+BackgroundTransparency=1,Position=UO(31,0),Size=U2(1,-31,1,0),Font=FB,TextSize=18,TextColor3=C.text,TextXAlignment=TX.Left,Text="menu",},btn)
 local ovl=mk("Frame",{
-Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=0.35,BorderSizePixel=0,Active=true,Visible=false,ZIndex=3,},gui)
-local blur=nil
+Size=U2(1,0,1,0),BackgroundColor3=RGB(0,0,0),BackgroundTransparency=0.35,BorderSizePixel=0,Active=true,Visible=false,ZIndex=3,},gui)
+local blr=nil
 local function sbr(on)
 if on then
-if not blur or not blur.Parent then
-blur=mk("BlurEffect",{ Size=16 },Lighting)
+if not blr or not blr.Parent then
+blr=mk("BlurEffect",{ Size=16 },LT)
 end
 else
-if blur then
-blur:Destroy()
-blur=nil
+if blr then
+blr:Destroy()
+blr=nil
 end
 end
 end
-local panel=mk("Frame",{
+local pnl=mk("Frame",{
 AnchorPoint=V2(0.5,0.5),Size=UO(320,164),Position=UO(360,240),BackgroundColor3=C.top,BorderSizePixel=0,Visible=false,Active=true,ZIndex=4,},gui)
-corner(panel,16)
-stroke(panel,C.border)
-local pScale=mk("UIScale",{ Scale=1 },panel)
-local side=mk("Frame",{ Size=U2(0.21,0,1,0),BackgroundTransparency=1 },panel)
+corner(pnl,16)
+stroke(pnl,C.border)
+local psl=mk("UIScale",{ Scale=1 },pnl)
+local sd=mk("Frame",{ Size=U2(0.21,0,1,0),BackgroundTransparency=1 },pnl)
 mk("Frame",{
-Position=U2(0.21,0,0,0),Size=U2(0,1,1,0),BackgroundColor3=C.border,BackgroundTransparency=0.35,BorderSizePixel=0,},panel)
-local main=mk("Frame",{
-Position=U2(0.21,0,0,0),Size=U2(0.79,0,1,0),BackgroundTransparency=1,},panel)
+Position=U2(0.21,0,0,0),Size=U2(0,1,1,0),BackgroundColor3=C.border,BackgroundTransparency=0.35,BorderSizePixel=0,},pnl)
+local mn=mk("Frame",{
+Position=U2(0.21,0,0,0),Size=U2(0.79,0,1,0),BackgroundTransparency=1,},pnl)
 mk("TextLabel",{
-BackgroundTransparency=1,Position=U2(0,14,0,14),Size=U2(1,-28,0,26),Font=FONT_B,TextSize=22,TextScaled=true,TextColor3=C.text,TextXAlignment=TX.Left,RichText=true,Text='<font color="#4589FF">Cosmo</font> Client',},side)
+BackgroundTransparency=1,Position=U2(0,14,0,14),Size=U2(1,-28,0,26),Font=FB,TextSize=22,TextScaled=true,TextColor3=C.text,TextXAlignment=TX.Left,RichText=true,Text='<font color="#4589FF">Cosmo</font> Client',},sd)
 local ctb=mk("TextButton",{
-Position=U2(0,12,0,56),Size=U2(1,-24,0,40),BackgroundColor3=C.surf,BorderSizePixel=0,AutoButtonColor=false,Font=FONT_M,TextSize=16,TextColor3=C.text,Text=tr("cheats"),},side)
+Position=U2(0,12,0,56),Size=U2(1,-24,0,40),BackgroundColor3=C.surf,BorderSizePixel=0,Font=FM,TextSize=16,TextColor3=C.text,Text=tr("cheats"),},sd)
 corner(ctb,12)
 local cts=stroke(ctb,C.border)
 local avf=mk("Frame",{
-AnchorPoint=V2(0,1),Position=U2(0,20,1,-20),Size=UO(64,64),BackgroundColor3=C.surf,BorderSizePixel=0,},side)
+AnchorPoint=V2(0,1),Position=U2(0,20,1,-20),Size=UO(64,64),BackgroundColor3=C.surf,BorderSizePixel=0,},sd)
 mk("UICorner",{ CornerRadius=UDim.new(1,0) },avf)
 stroke(avf,C.accent,2).Transparency=0.25
 local avImg=mk("ImageLabel",{
-Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image="rbxthumb://type=AvatarHeadShot&id="..tostring(LP.UserId).."&w=150&h=150",},avf)
+Size=U2(1,0,1,0),BackgroundTransparency=1,Image="rbxthumb://type=AvatarHeadShot&id="..tostring(LP.UserId).."&w=150&h=150",},avf)
 mk("UICorner",{ CornerRadius=UDim.new(1,0) },avImg)
 local gbt=mk("TextButton",{
-AnchorPoint=V2(1,1),Position=U2(1,-10,1,-16),Size=UO(30,30),BackgroundColor3=RGB(32,32,32),BorderSizePixel=0,AutoButtonColor=false,Text="",},side)
+AnchorPoint=V2(1,1),Position=U2(1,-10,1,-16),Size=UO(30,30),BackgroundColor3=RGB(32,32,32),BorderSizePixel=0,Text="",},sd)
 corner(gbt,10)
 stroke(gbt,C.border)
 local gsc=mk("UIScale",{ Scale=1 },gbt)
 local gps={}
 for i=0,7 do
-local a=math.rad(i*45)
+local a=M.rad(i*45)
 local tooth=mk("Frame",{
-AnchorPoint=V2(0.5,0.5),Position=U2(0.5,math.cos(a)*10,0.5,math.sin(a)*10),Size=UO(3,6),BackgroundColor3=C.muted,BorderSizePixel=0,Rotation=i*45,},gbt)
+AnchorPoint=V2(0.5,0.5),Position=U2(0.5,M.cos(a)*10,0.5,M.sin(a)*10),Size=UO(3,6),BackgroundColor3=C.muted,BorderSizePixel=0,Rotation=i*45,},gbt)
 corner(tooth,1)
 table.insert(gps,tooth)
 end
@@ -170,20 +171,20 @@ local grg=mk("Frame",{
 AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,0),Size=UO(16,16),BackgroundTransparency=1,},gbt)
 mk("UICorner",{ CornerRadius=UDim.new(1,0) },grg)
 local rst=stroke(grg,C.muted,2)
-local closeBtn=mk("TextButton",{
-AnchorPoint=V2(1,0.5),Position=U2(1,-14,0,32),Size=UO(44,44),BackgroundTransparency=1,Text="×",Font=FONT_M,TextSize=26,TextColor3=C.muted,},main)
+local cbt=mk("TextButton",{
+AnchorPoint=V2(1,0.5),Position=U2(1,-14,0,32),Size=UO(44,44),BackgroundTransparency=1,Text="×",Font=FM,TextSize=26,TextColor3=C.muted,},mn)
 mk("Frame",{
-Position=U2(0,24,0,64),Size=U2(1,-48,0,1),BackgroundColor3=C.border,BackgroundTransparency=0.25,BorderSizePixel=0,},main)
+Position=U2(0,24,0,64),Size=U2(1,-48,0,1),BackgroundColor3=C.border,BackgroundTransparency=0.25,BorderSizePixel=0,},mn)
 local function mr(y,key)
 local r=mk("TextButton",{
-Position=U2(0,24,0,y),Size=U2(1,-48,0,104),BackgroundColor3=C.surf,BorderSizePixel=0,Visible=false,Text="",},main)
+Position=U2(0,24,0,y),Size=U2(1,-48,0,104),BackgroundColor3=C.surf,BorderSizePixel=0,Visible=false,Text="",},mn)
 corner(r,16)
 local rs=stroke(r,C.border)
 local lb=mk("TextLabel",{
-BackgroundTransparency=1,Position=UO(20,22),Size=U2(1,-160,0,28),Font=FONT_M,TextSize=22,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr(key),},r)
+BackgroundTransparency=1,Position=UO(20,22),Size=U2(1,-160,0,28),Font=FM,TextSize=22,TextColor3=C.text,TextXAlignment=TX.Left,Text=tr(key),},r)
 local sc=mk("UIScale",{ Scale=1 },r)
 local stt=mk("TextLabel",{
-BackgroundTransparency=1,Position=UO(20,54),Size=U2(1,-160,0,22),Font=FONT,TextSize=15,TextColor3=C.muted,TextXAlignment=TX.Left,Text=tr("off"),},r)
+BackgroundTransparency=1,Position=UO(20,54),Size=U2(1,-160,0,22),Font=FT,TextSize=15,TextColor3=C.muted,TextXAlignment=TX.Left,Text=tr("off"),},r)
 local s=mk("Frame",{
 AnchorPoint=V2(1,0.5),Position=U2(1,-22,0.5,0),Size=UO(60,36),BackgroundColor3=C.off,BorderSizePixel=0,},r)
 corner(s,18)
@@ -192,32 +193,33 @@ Position=UO(4,4),Size=UO(28,28),BackgroundColor3=C.text,BorderSizePixel=0,},s)
 corner(k,14)
 return r,rs,lb,sc,stt,s,k
 end
-local row,r1s,flb,r1c,status,sw,knob=mr(84,"fly")
+local row,r1s,flb,r1c,sts,sw,knob=mr(84,"fly")
 local row2,r2s,nlb,r2c,nst,nsw,nkb=mr(200,"noclip")
 local row3,r3s,elb,r3c,est,esw,ekb=mr(316,"esp")
-local pill=mk("Frame",{
-Position=U2(0,24,0,104),Size=U2(1,-48,0,64),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},main)
-corner(pill,32)
-stroke(pill,C.border)
-local psc=mk("UIScale",{ Scale=1 },pill)
-local thumb=mk("Frame",{
-Position=U2(0,4,0,4),Size=U2(0.5,-4,1,-8),BackgroundColor3=C.accent,BorderSizePixel=0,ZIndex=1,},pill)
-corner(thumb,28)
-local enBtn=mk("TextButton",{
-Size=U2(0.5,0,1,0),BackgroundTransparency=1,Text="English",Font=FONT_M,TextSize=18,TextColor3=C.text,ZIndex=2,},pill)
-local ruBtn=mk("TextButton",{
-Position=U2(0.5,0,0,0),Size=U2(0.5,0,1,0),BackgroundTransparency=1,Text="Русский",Font=FONT_M,TextSize=18,TextColor3=C.muted,ZIndex=2,},pill)
-local home=mk("Frame",{
-Position=U2(0,24,0,84),Size=U2(1,-48,1,-104),BackgroundTransparency=1,},main)
-local hsc=mk("UIScale",{ Scale=1 },home)
+local row4,r4s,wlb,r4c,wst,wsw,wkb=mr(432,"speed")
+local pl=mk("Frame",{
+Position=U2(0,24,0,104),Size=U2(1,-48,0,64),BackgroundColor3=RGB(22,22,22),BorderSizePixel=0,Visible=false,},mn)
+corner(pl,32)
+stroke(pl,C.border)
+local psc=mk("UIScale",{ Scale=1 },pl)
+local thb=mk("Frame",{
+Position=U2(0,4,0,4),Size=U2(0.5,-4,1,-8),BackgroundColor3=C.accent,BorderSizePixel=0,ZIndex=1,},pl)
+corner(thb,28)
+local ebn=mk("TextButton",{
+Size=U2(0.5,0,1,0),BackgroundTransparency=1,Text="English",Font=FM,TextSize=18,TextColor3=C.text,ZIndex=2,},pl)
+local rbn=mk("TextButton",{
+Position=U2(0.5,0,0,0),Size=U2(0.5,0,1,0),BackgroundTransparency=1,Text="Русский",Font=FM,TextSize=18,TextColor3=C.muted,ZIndex=2,},pl)
+local hm=mk("Frame",{
+Position=U2(0,24,0,84),Size=U2(1,-48,1,-104),BackgroundTransparency=1,},mn)
+local hsc=mk("UIScale",{ Scale=1 },hm)
 local msl=mk("TextLabel",{
-BackgroundTransparency=1,AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,-26),Size=U2(1,-40,0,64),Font=FONT_M,TextSize=18,TextColor3=C.text,TextWrapped=true,Text=tr("msg"),},home)
+BackgroundTransparency=1,AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,-26),Size=U2(1,-40,0,64),Font=FM,TextSize=18,TextColor3=C.text,TextWrapped=true,Text=tr("msg"),},hm)
 local lnk=mk("TextButton",{
-BackgroundTransparency=1,AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,32),Size=U2(1,-60,0,34),Font=FONT_M,TextSize=18,TextColor3=C.accent,Text=URL,},home)
-local open=false
+BackgroundTransparency=1,AnchorPoint=V2(0.5,0.5),Position=U2(0.5,0,0.5,32),Size=U2(1,-60,0,34),Font=FM,TextSize=18,TextColor3=C.accent,Text=URL,},hm)
+local op=false
 local E=Enum.EasingStyle
 local D=Enum.EasingDirection
-local tPanel,tOver,tBlur,tBtn,tGear,tThumb,tPill,tRow,tHome,tRow2,tRow3
+local tPanel,tOver,tBlur,tBtn,tGear,tThumb,tPill,tRow,tHome,tRow2,tRow3,tRow4
 local function anim(old,obj,time,style,dir,props)
 if old then
 old:Cancel()
@@ -228,51 +230,51 @@ return t
 end
 local function fit()
 local v=vp()
-local m=math.max(10,math.floor(math.min(v.X,v.Y)*0.035))
-panel.Position=UO(math.floor(v.X/2),math.floor(v.Y/2))
-panel.Size=UO(
-math.max(100,(v.X-m*2)/scale),math.max(100,(v.Y-m*2)/scale)
+local m=M.max(10,M.floor(M.min(v.X,v.Y)*0.035))
+pnl.Position=UO(M.floor(v.X/2),M.floor(v.Y/2))
+pnl.Size=UO(
+M.max(100,(v.X-m*2)/scl),M.max(100,(v.Y-m*2)/scl)
 )
 end
 local function setOpen(v)
-open=v
+op=v
 if v then
 pcall(fit)
-panel.Visible=true
+pnl.Visible=true
 ovl.Visible=true
 btn.Visible=false
-pScale.Scale=scale*0.9
-tPanel=anim(tPanel,pScale,0.24,E.Back,D.Out,{ Scale=scale })
+psl.Scale=scl*0.9
+tPanel=anim(tPanel,psl,0.24,E.Back,D.Out,{ Scale=scl })
 ovl.BackgroundTransparency=1
 tOver=anim(tOver,ovl,0.24,E.Quad,D.Out,{ BackgroundTransparency=0.35 })
 pcall(function()
 sbr(true)
-blur.Size=0
-tBlur=anim(tBlur,blur,0.24,E.Quad,D.Out,{ Size=16 })
+blr.Size=0
+tBlur=anim(tBlur,blr,0.24,E.Quad,D.Out,{ Size=16 })
 end)
 else
 tOver=anim(tOver,ovl,0.2,E.Quad,D.In,{ BackgroundTransparency=1 })
-tPanel=anim(tPanel,pScale,0.18,E.Quad,D.In,{ Scale=scale*0.9 })
+tPanel=anim(tPanel,psl,0.18,E.Quad,D.In,{ Scale=scl*0.9 })
 pcall(function()
-if blur then
-tBlur=anim(tBlur,blur,0.18,E.Quad,D.In,{ Size=0 })
+if blr then
+tBlur=anim(tBlur,blr,0.18,E.Quad,D.In,{ Size=0 })
 end
 end)
-task.delay(0.2,function()
-if open then
+T.delay(0.2,function()
+if op then
 return
 end
-panel.Visible=false
+pnl.Visible=false
 ovl.Visible=false
 pcall(sbr,false)
 btn.Visible=true
-btnScale.Scale=scale*0.7
-tBtn=anim(tBtn,btnScale,0.25,E.Back,D.Out,{ Scale=scale })
+bsc.Scale=scl*0.7
+tBtn=anim(tBtn,bsc,0.25,E.Back,D.Out,{ Scale=scl })
 end)
 end
 end
 local function toggle()
-setOpen(not open)
+setOpen(not op)
 end
 ovl.InputBegan:Connect(function(input)
 if input.UserInputType==UT.MouseButton1
@@ -280,43 +282,43 @@ or input.UserInputType==UT.Touch then
 setOpen(false)
 end
 end)
-closeBtn.Activated:Connect(function()
+cbt.Activated:Connect(function()
 setOpen(false)
 end)
-local drg,moved,active=false,false,nil
+local mvd,act=false,nil
 local start,stp,dsz=Vector2.zero,nil,Vector2.zero
 btn.InputBegan:Connect(function(input)
 if input.UserInputType~=UT.MouseButton1
 and input.UserInputType~=UT.Touch then
 return
 end
-if active then
+if act then
 return
 end
-drg,moved,active=true,false,input
+mvd,act=false,input
 start=V2(input.Position.X,input.Position.Y)
 stp=btn.Position
 local a=btn.AbsoluteSize
 dsz=V2(a.X,a.Y)
-tBtn=anim(tBtn,btnScale,0.1,E.Quad,D.Out,{ Scale=scale*0.92 })
+tBtn=anim(tBtn,bsc,0.1,E.Quad,D.Out,{ Scale=scl*0.92 })
 input.Changed:Connect(function()
-if input.UserInputState~=Enum.UserInputState.End or active~=input then
+if input.UserInputState~=Enum.UserInputState.End or act~=input then
 return
 end
-drg,active=false,nil
-if not moved then
+act=nil
+if not mvd then
 toggle()
 else
-tBtn=anim(tBtn,btnScale,0.12,E.Quad,D.Out,{ Scale=scale })
+tBtn=anim(tBtn,bsc,0.12,E.Quad,D.Out,{ Scale=scl })
 end
 end)
 end)
 UIS.InputChanged:Connect(function(input)
-if not drg or not active then
+if not act then
 return
 end
-if active.UserInputType==UT.Touch then
-if input~=active then
+if act.UserInputType==UT.Touch then
+if input~=act then
 return
 end
 elseif input.UserInputType~=UT.MouseMovement then
@@ -324,33 +326,34 @@ return
 end
 local p=V2(input.Position.X,input.Position.Y)
 local d=p-start
-if not moved and d.Magnitude>math.max(6,6*scale) then
-moved=true
+if not mvd and d.Magnitude>M.max(6,6*scl) then
+mvd=true
 end
-if not moved then
+if not mvd then
 return
 end
 local v=vp()
 btn.Position=UO(
-math.clamp(stp.X.Offset+d.X,0,math.max(0,v.X-dsz.X)),math.clamp(stp.Y.Offset+d.Y,0,math.max(0,v.Y-dsz.Y))
+M.clamp(stp.X.Offset+d.X,0,M.max(0,v.X-dsz.X)),M.clamp(stp.Y.Offset+d.Y,0,M.max(0,v.Y-dsz.Y))
 )
 end)
-local SPEED=55
-local flying,flyConn,jumpUntil,controls=false,nil,0,nil
+local SP=55
+local flg,fcn,jmu,ctr=false,nil,0,nil
+local spd=false
 local function gct()
-if controls then
-return controls
+if ctr then
+return ctr
 end
 pcall(function()
 local ps=LP:FindFirstChild("PlayerScripts")
 if ps then
 local pm=require(ps:WaitForChild("PlayerModule",5))
 if pm and pm.GetControls then
-controls=pm:GetControls()
+ctr=pm:GetControls()
 end
 end
 end)
-return controls
+return ctr
 end
 local function rmv(ch)
 if not ch then
@@ -363,9 +366,9 @@ end
 end
 end
 local function spf()
-if flyConn then
-flyConn:Disconnect()
-flyConn=nil
+if fcn then
+fcn:Disconnect()
+fcn=nil
 end
 local ch=LP.Character
 if ch then
@@ -380,9 +383,9 @@ end
 end
 end
 local function sfl()
-if flyConn then
-flyConn:Disconnect()
-flyConn=nil
+if fcn then
+fcn:Disconnect()
+fcn=nil
 end
 local ch=LP.Character
 if not ch then
@@ -398,7 +401,7 @@ hum.PlatformStand=true
 local vel=Instance.new("BodyVelocity")
 vel.Name="CMFlyVel"
 vel.MaxForce=V3(1e5,1e5,1e5)
-vel.Velocity=Vector3.zero
+vel.Velocity=Z
 vel.Parent=hrp
 local gyro=Instance.new("BodyGyro")
 gyro.Name="CMFlyGyro"
@@ -408,8 +411,8 @@ gyro.D=500
 gyro.CFrame=hrp.CFrame
 gyro.Parent=hrp
 local tco=UIS.TouchEnabled and not UIS.KeyboardEnabled
-local ctrl=tco and gct() or nil
-flyConn=Run.RenderStepped:Connect(function()
+local ctrl=tco and gct()
+fcn=Run.RenderStepped:Connect(function()
 if not vel.Parent or not gyro.Parent or not hrp.Parent or not hum.Parent then
 return
 end
@@ -419,7 +422,7 @@ return
 end
 local cc=cam.CFrame
 local look,right=cc.LookVector,cc.RightVector
-local dir=Vector3.zero
+local dir=Z
 if not tco then
 if UIS:IsKeyDown(KC.W) then dir += look end
 if UIS:IsKeyDown(KC.S) then dir -= look end
@@ -436,8 +439,8 @@ local fl=V3(look.X,0,look.Z)
 local fr=V3(right.X,0,right.Z)
 if fl.Magnitude>0.001 then fl=fl.Unit end
 if fr.Magnitude>0.001 then fr=fr.Unit end
-local fwd,side=0,0
-local mv=Vector3.zero
+local fwd,sd=0,0
+local mv=Z
 if ctrl then
 local ok,v=pcall(function()
 return ctrl:GetMoveVector()
@@ -447,25 +450,25 @@ mv=v
 end
 end
 if mv.Magnitude>0.05 then
-fwd,side=-mv.Z,mv.X
+fwd,sd=-mv.Z,mv.X
 else
 local md=hum.MoveDirection
 if md.Magnitude>0.05 then
-fwd,side=md:Dot(fl),md:Dot(fr)
+fwd,sd=md:Dot(fl),md:Dot(fr)
 end
 end
-dir += look*fwd+fr*side
-if os.clock()<jumpUntil then
+dir += look*fwd+fr*sd
+if os.clock()<jmu then
 dir += UP
 end
 end
-vel.Velocity=dir.Magnitude>0.001 and dir.Unit*SPEED or Vector3.zero
+vel.Velocity=dir.Magnitude>0.001 and dir.Unit*SP or Z
 gyro.CFrame=cc
 end)
 end
 UIS.JumpRequest:Connect(function()
-if flying then
-jumpUntil=os.clock()+0.25
+if flg then
+jmu=os.clock()+0.25
 end
 end)
 local function efy(ch)
@@ -474,30 +477,38 @@ ch:WaitForChild("HumanoidRootPart",5)
 if not hum then
 return
 end
-task.wait(0.1)
-if flying and LP.Character==ch then
+T.wait(0.1)
+if flg and LP.Character==ch then
 sfl()
 end
 end
 local function sfy(v)
-flying=v
+flg=v
 if v then
 local ch=LP.Character
 if ch and ch:FindFirstChild("HumanoidRootPart") and ch:FindFirstChildOfClass("Humanoid") then
 sfl()
 elseif ch then
-task.spawn(efy,ch)
+T.spawn(efy,ch)
 end
 else
 spf()
 end
 end
 LP.CharacterAdded:Connect(function(ch)
-if flying then
-task.spawn(efy,ch)
+if flg then
+T.spawn(efy,ch)
+end
+if spd then
+T.spawn(function()
+local h=ch:WaitForChild("Humanoid",5)
+if h and spd then
+h.WalkSpeed*=2
 end
 end)
-local noclip,ncc,ncs=false,nil,{}
+end
+end)
+local ncp,ncc,ncs=false,nil,{}
 local function nca()
 local ch=LP.Character
 if not ch then
@@ -527,12 +538,12 @@ end
 ncs={}
 end
 local function setnc(v)
-noclip=v
+ncp=v
 if v then
 nca()
 if not ncc then
 ncc=Run.Stepped:Connect(function()
-if noclip then
+if ncp then
 nca()
 end
 end)
@@ -558,7 +569,7 @@ return
 end
 eid+=1
 local id=eid
-task.spawn(function()
+T.spawn(function()
 while esp and id==eid do
 for _,p in ipairs(Players:GetPlayers()) do
 if p~=LP then
@@ -580,11 +591,26 @@ if not b.Parent then
 ebx[p]=nil
 end
 end
-task.wait(0.2)
+T.wait(0.2)
 end
 end)
 end
-local view="home"
+local function sps(v)
+spd=v
+local ch=LP.Character
+local hum=ch and ch:FindFirstChildOfClass("Humanoid")
+if hum then
+hum.WalkSpeed=v and hum.WalkSpeed*2 or hum.WalkSpeed/2
+elseif v and ch then
+T.spawn(function()
+local h=ch:WaitForChild("Humanoid",5)
+if h and spd then
+h.WalkSpeed*=2
+end
+end)
+end
+end
+local vw="home"
 local function gcol(col)
 for _,part in ipairs(gps) do
 Tw:Create(part,TI(0.15),{ BackgroundColor3=col }):Play()
@@ -592,14 +618,15 @@ end
 Tw:Create(rst,TI(0.15),{ Color=col }):Play()
 end
 local function svw(v)
-view=v
+vw=v
 local ch=v=="cheats"
 local st=v=="settings"
 row.Visible=ch
 row2.Visible=ch
 row3.Visible=ch
-pill.Visible=st
-home.Visible=not ch and not st
+row4.Visible=ch
+pl.Visible=st
+hm.Visible=not ch and not st
 if ch then
 r1c.Scale=0.92
 tRow=anim(tRow,r1c,0.2,E.Back,D.Out,{ Scale=1 })
@@ -607,6 +634,8 @@ r2c.Scale=0.92
 tRow2=anim(tRow2,r2c,0.2,E.Back,D.Out,{ Scale=1 })
 r3c.Scale=0.92
 tRow3=anim(tRow3,r3c,0.2,E.Back,D.Out,{ Scale=1 })
+r4c.Scale=0.92
+tRow4=anim(tRow4,r4c,0.2,E.Back,D.Out,{ Scale=1 })
 elseif st then
 psc.Scale=0.92
 tPill=anim(tPill,psc,0.2,E.Back,D.Out,{ Scale=1 })
@@ -626,23 +655,25 @@ ctb.Text=tr("cheats")
 flb.Text=tr("fly")
 nlb.Text=tr("noclip")
 elb.Text=tr("esp")
-status.Text=flying and tr("on") or tr("off")
-nst.Text=noclip and tr("on") or tr("off")
+wlb.Text=tr("speed")
+sts.Text=flg and tr("on") or tr("off")
+nst.Text=ncp and tr("on") or tr("off")
 est.Text=esp and tr("on") or tr("off")
+wst.Text=spd and tr("on") or tr("off")
 msl.Text=tr("msg")
 lnk.Text=URL
-enBtn.TextColor3=en and C.text or C.muted
-ruBtn.TextColor3=en and C.muted or C.text
-tThumb=anim(tThumb,thumb,0.22,E.Back,D.Out,{
+ebn.TextColor3=en and C.text or C.muted
+rbn.TextColor3=en and C.muted or C.text
+tThumb=anim(tThumb,thb,0.22,E.Back,D.Out,{
 Position=en and U2(0,4,0,4) or U2(0.5,0,0,4),})
 end
 ctb.Activated:Connect(function()
-svw(view=="cheats" and "home" or "cheats")
+svw(vw=="cheats" and "home" or "cheats")
 end)
 gbt.Activated:Connect(function()
 gsc.Scale=0.85
 tGear=anim(tGear,gsc,0.22,E.Back,D.Out,{ Scale=1 })
-svw(view=="settings" and "home" or "settings")
+svw(vw=="settings" and "home" or "settings")
 end)
 lnk.Activated:Connect(function()
 local ok=false
@@ -655,20 +686,20 @@ end
 end)
 if ok then
 lnk.Text=tr("copied")
-task.delay(1.8,function()
+T.delay(1.8,function()
 if lnk and lnk.Parent then
 lnk.Text=URL
 end
 end)
 end
 end)
-enBtn.Activated:Connect(function()
+ebn.Activated:Connect(function()
 slg("en")
 end)
-ruBtn.Activated:Connect(function()
+rbn.Activated:Connect(function()
 slg("ru")
 end)
-local ti=TI(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+local ti=TI(0.18,E.Quad,D.Out)
 local function upd(kn,sw2,str,st,on)
 Tw:Create(kn,ti,{ Position=UO(on and 28 or 4,4) }):Play()
 Tw:Create(sw2,ti,{ BackgroundColor3=on and C.accent or C.off }):Play()
@@ -677,17 +708,17 @@ st.Text=on and tr("on") or tr("off")
 st.TextColor3=on and C.accent or C.muted
 end
 local function u1()
-upd(knob,sw,r1s,status,flying)
+upd(knob,sw,r1s,sts,flg)
 end
 row.Activated:Connect(function()
-sfy(not flying)
+sfy(not flg)
 u1()
 end)
 local function u2()
-upd(nkb,nsw,r2s,nst,noclip)
+upd(nkb,nsw,r2s,nst,ncp)
 end
 row2.Activated:Connect(function()
-setnc(not noclip)
+setnc(not ncp)
 u2()
 end)
 local function u3()
@@ -697,23 +728,30 @@ row3.Activated:Connect(function()
 setsp(not esp)
 u3()
 end)
+local function u4()
+upd(wkb,wsw,r4s,wst,spd)
+end
+row4.Activated:Connect(function()
+sps(not spd)
+u4()
+end)
 local function clb(x,y)
 local v=vp()
-return math.clamp(x,0,math.max(0,v.X-BW*scale)),math.clamp(y,0,math.max(0,v.Y-BH*scale))
+return M.clamp(x,0,M.max(0,v.X-BW*scl)),M.clamp(y,0,M.max(0,v.Y-BH*scl))
 end
 local function asc()
-scale=csc()
-btnScale.Scale=scale
-pScale.Scale=scale
+scl=csc()
+bsc.Scale=scl
+psl.Scale=scl
 local p=btn.Position
 local nx,ny=clb(p.X.Offset,p.Y.Offset)
-btn.Position=UO(math.floor(nx),math.floor(ny))
+btn.Position=UO(M.floor(nx),M.floor(ny))
 pcall(fit)
 end
 asc()
 do
-local x,y=clb(24*scale,150*scale)
-btn.Position=UO(math.floor(x),math.floor(y))
+local x,y=clb(24*scl,150*scl)
+btn.Position=UO(M.floor(x),M.floor(y))
 end
 local cam=workspace.CurrentCamera
 if cam then
@@ -723,12 +761,15 @@ pcall(function()
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(asc)
 end)
 _G.__CMCleanup=function()
-flying=false
+flg=false
 spf()
-noclip=false
+ncp=false
 snc()
 if esp then
 sesp()
+end
+if spd then
+sps(false)
 end
 pcall(sbr,false)
 if gui and gui.Parent then
