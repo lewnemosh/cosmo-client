@@ -1096,7 +1096,7 @@ if not cam then
 return
 end
 local v=vp()
-local sx,sy=v.X*0.5,v.Y
+local sx,sy=v.X*0.5,v.Y*0.5
 local seen={}
 for _,p in ipairs(Players:GetPlayers()) do
 if p~=LP then
@@ -1104,19 +1104,20 @@ seen[p]=true
 local ch=p.Character
 local hrp=ch and ch:FindFirstChild("HumanoidRootPart")
 if hrp then
-local sp,on=cam:WorldToViewportPoint(hrp.Position)
-local dx,dy=(sp.X or 0)-sx,(sp.Y or 0)-sy
+local sp=cam:WorldToViewportPoint(hrp.Position)
+local dx,dy=(sp.X or sx)-sx,(sp.Y or sy)-sy
+local len=M.sqrt(dx*dx+dy*dy)
 local f=eo.trc[p]
 if not f or not f.Parent then
 f=mk("Frame",{
-Name="CMTracer",AnchorPoint=V2(0,0.5),BackgroundColor3=RGB(255,255,255),BorderSizePixel=0,ZIndex=2,
+Name="CMTracer",AnchorPoint=V2(0.5,0.5),BackgroundColor3=RGB(255,255,255),BorderSizePixel=0,ZIndex=2,
 },gui)
 eo.trc[p]=f
 end
-f.Position=UO(sx,sy)
-f.Size=UO(M.sqrt(dx*dx+dy*dy),2)
+f.Position=UO(sx+dx*0.5,sy+dy*0.5)
+f.Size=UO(len,2)
 f.Rotation=M.deg(M.atan2(dy,dx))
-f.Visible=on~=false and (dx*dx+dy*dy)>0.0001
+f.Visible=(sp.Z==nil or sp.Z>0) and len>0.001
 elseif eo.trc[p] then
 eo.trc[p]:Destroy()
 eo.trc[p]=nil
