@@ -51,7 +51,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -281,11 +281,11 @@ BackgroundTransparency=1,Position=UO(20,10),Size=U2(1,-40,0,20),Font=FM,TextSize
 local trw=mk("Frame",{
 AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,36),Size=U2(1,-20,0,40),BackgroundTransparency=1,},AU.cm)
 mk("UISizeConstraint",{ MaxSize=V2(350,40) },trw)
-for i,k in ipairs({"cubes","ring"}) do
+for i,k in ipairs({"cubes","ring","wings"}) do
 local key=k
 local on=key=="cubes"
 local cell=mk("TextButton",{
-BackgroundColor3=on and C.sel or C.surf,BorderSizePixel=0,Position=i==1 and U2(0,0,0,0) or U2(0.5,4,0,0),Size=U2(0.5,-4,1,0),Text="",AutoButtonColor=false,},trw)
+BackgroundColor3=on and C.sel or C.surf,BorderSizePixel=0,Position=U2((i-1)/3,(i-1)*2,0,0),Size=U2(1/3,-4,1,0),Text="",AutoButtonColor=false,},trw)
 corner(cell,12)
 local ts=stroke(cell,on and C.accent or C.border)
 local lb=mk("TextLabel",{
@@ -293,8 +293,10 @@ BackgroundTransparency=1,Size=U2(1,0,1,0),Font=FM,TextSize=15,TextColor3=on and 
 table.insert(AU.tbs,{ k=key,b=cell,s=ts,l=lb })
 if key=="cubes" then
 AU.cub=lb
-else
+elseif key=="ring" then
 AU.rng=lb
+else
+AU.wng=lb
 end
 cell.Activated:Connect(function()
 AU.skind(key)
@@ -1095,6 +1097,24 @@ end
 end
 return
 end
+if AU.kind=="wings" then
+local c=AU.cfg
+local flap=c.base+M.sin(now*c.rate)*c.amp
+local base=hrp.CFrame*CFrame.new(0,c.y,c.z+M.sin(now*0.8)*0.04)
+for i,p in ipairs(AU.parts) do
+local d=c[i]
+local s=d.s
+p.CFrame=base*CFrame.Angles(0,-c.sweep*s,0)*CFrame.Angles(0,0,flap*s)*d.cf
+if p.Transparency~=0.18 then
+p.Transparency=0.18
+end
+local l=AU.lights[i]
+if l and not l.Enabled then
+l.Enabled=true
+end
+end
+return
+end
 for i,p in ipairs(AU.parts) do
 local c=AU.cfg[i]
 local a=now*c.sp+c.ph
@@ -1147,7 +1167,55 @@ AU.parts={}
 AU.lights={}
 AU.cfg={}
 local auc=AU.getc()
-if AU.kind=="ring" then
+if AU.kind=="wings" then
+local fs={
+{ a=55,l=2.4,w=0.30 },
+{ a=40,l=3.1,w=0.36 },
+{ a=25,l=3.6,w=0.40 },
+{ a=11,l=3.5,w=0.38 },
+{ a=-2,l=3.0,w=0.34 },
+{ a=-15,l=2.4,w=0.30 },
+{ a=-29,l=1.7,w=0.24 },
+}
+AU.cfg={ rate=1.1,amp=0.30,base=0.16,sweep=0.22,y=0.55,z=0.85 }
+local idx=0
+for _,side in ipairs({1,-1}) do
+for fi,f in ipairs(fs) do
+local a=M.rad(f.a)
+local d=f.l/2+0.2
+local lx=M.cos(a)*d
+local ly=M.sin(a)*d
+local lz=0.03+(fi-1)*0.025
+local lc=CFrame.new(side*lx,ly,lz)*CFrame.Angles(0,0,side>0 and a or M.pi-a)
+idx=idx+1
+local p=Instance.new("Part")
+p.Name="CMAura"
+p.Size=V3(f.l,f.w,0.17)
+p.Anchored=true
+p.CanCollide=false
+p.CanTouch=false
+p.CanQuery=false
+p.CastShadow=false
+p.Material=Enum.Material.Neon
+p.Color=auc
+p.Transparency=0.18
+p.TopSurface=Enum.SurfaceType.Smooth
+p.BottomSurface=Enum.SurfaceType.Smooth
+if fi==3 then
+local l=Instance.new("PointLight")
+l.Color=auc
+l.Brightness=3
+l.Range=11
+l.Shadows=false
+l.Parent=p
+AU.lights[idx]=l
+end
+p.Parent=workspace
+AU.parts[idx]=p
+AU.cfg[idx]={ s=side,cf=lc }
+end
+end
+elseif AU.kind=="ring" then
 local n,r=24,4.2
 AU.cfg={ r=r,step=2*M.pi/n,spin=1.25,tx=M.rad(24),tz=M.rad(10),y=0 }
 for i=1,n do
@@ -1239,7 +1307,7 @@ d.l.TextColor3=on and C.accent or C.muted
 end
 end
 AU.skind=function(k)
-if k~="cubes" and k~="ring" then
+if k~="cubes" and k~="ring" and k~="wings" then
 return
 end
 if AU.kind==k then
@@ -1313,6 +1381,7 @@ AU.lb.Text=tr("aura")
 AU.tl.Text=tr("atp")
 AU.cub.Text=tr("cubes")
 AU.rng.Text=tr("ring")
+AU.wng.Text=tr("wings")
 AU.cl.Text=tr("clr")
 ecl.slb.Text=tr("speed")
 ecl.hp.Text=tr("shp")
