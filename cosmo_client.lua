@@ -55,7 +55,7 @@ local FM=Enum.Font.GothamMedium
 local FB=Enum.Font.GothamBold
 local LANG="en"
 local STR={
-menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },scan={ en="Scanner",ru="Сканер" },hud={ en="HUD",ru="HUD" },fps={ en="FPS",ru="ФПС" },png={ en="Ping",ru="Пинг" },ping={ en="PING",ru="ПИНГ" },util={ en="Utility",ru="Утилиты" },lowg={ en="Low Graphics",ru="Низкая графика" },afk={ en="Anti-AFK",ru="Анти-АФК" },hdh={ en="Drag to move, double-tap to lock",ru="Перетащи, двойное нажатие — закрепить" },hdk={ en="Position locked, double-tap to unlock",ru="Позиция закреплена, двойное нажатие — открепить" },jmp={ en="Jump Circle",ru="Круг прыжка" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },trc={ en="Tracers",ru="Трейсеры" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
+menu={ en="menu",ru="меню" },fly={ en="Fly",ru="Полёт" },on={ en="enabled",ru="включено" },off={ en="disabled",ru="выключено" },cheats={ en="Cheats",ru="Читы" },msg={ en="Thanks for using Cosmo Client♥️♥️♥️\nIf you liked it, join our Discord server:",ru="Спасибо, что используете Cosmo Client♥️♥️♥️\nЕсли понравилось, заходите в наш ДС сервер:" },copied={ en="Link copied!",ru="Ссылка скопирована!" },thm={ en="Theme",ru="Тема" },visuals={ en="Visuals",ru="Визуалы" },aura={ en="Aura",ru="Аура" },clr={ en="Color",ru="Цвет" },atp={ en="Type",ru="Тип" },cubes={ en="Cubes",ru="Кубики" },ring={ en="Ring",ru="Круг" },wings={ en="Wings",ru="Крылья" },scan={ en="Scanner",ru="Сканер" },hud={ en="HUD",ru="HUD" },fps={ en="FPS",ru="ФПС" },png={ en="Ping",ru="Пинг" },ping={ en="PING",ru="ПИНГ" },util={ en="Utility",ru="Утилиты" },lowg={ en="Low Graphics",ru="Низкая графика" },afk={ en="Anti-AFK",ru="Анти-АФК" },jmp={ en="Jump Circle",ru="Круг прыжка" },ncp={ en="Noclip",ru="Ноклип" },esp={ en="ESP",ru="ESP" },speed={ en="Speed",ru="Скорость" },inf={ en="Infinite Jump",ru="Беск. прыжок" },shp={ en="Show HP",ru="Показывать ХП" },sds={ en="Show distance",ru="Показывать дистанцию" },snm={ en="Show nickname",ru="Показывать ник" },trc={ en="Tracers",ru="Трейсеры" },hp={ en="HP",ru="ХП" },mtr={ en="m",ru="м" },}
 local URL="https://discord.gg/9D56Rw6gF"
 local function tr(k)
 local s=STR[k]
@@ -247,8 +247,6 @@ HD.vr=mk("Frame",{
 Position=UO(0,80),Size=U2(1,0,1,-92),BackgroundTransparency=1,Visible=false,},mn)
 HD.r,HD.rs,HD.lb,HD.sc,HD.st,HD.sw,HD.kn=mr(4,"fps",HD.vr)
 HD.pr,HD.prs,HD.plb,HD.prc,HD.prst,HD.prsw,HD.prkn=mr(116,"png",HD.vr)
-HD.hint=mk("TextLabel",{
-BackgroundTransparency=1,Position=UO(20,228),Size=U2(1,-64,0,44),Font=FT,TextSize=13,TextColor3=C.muted,TextXAlignment=TX.Left,TextWrapped=true,Text=tr("hdh"),},HD.vr)
 UF.vr=mk("Frame",{
 Position=UO(0,80),Size=U2(1,0,1,-92),BackgroundTransparency=1,Visible=false,},mn)
 UF.lr,UF.lrs,UF.llb,UF.lsc,UF.lst,UF.lsw,UF.lkn=mr(4,"lowg",UF.vr)
@@ -273,9 +271,6 @@ HD.pval=mk("TextLabel",{
 BackgroundTransparency=1,Position=UO(12,4),Size=UO(46,36),Font=FB,TextSize=20,TextColor3=C.text,TextXAlignment=TX.Left,Text="0",},HD.pw)
 HD.punit=mk("TextLabel",{
 BackgroundTransparency=1,AnchorPoint=V2(1,0),Position=U2(1,-10,0,4),Size=UO(34,36),Font=FM,TextSize=12,TextColor3=C.accent,TextXAlignment=TX.Right,Text=tr("ping"),},HD.pw)
-HD.hup=function()
-HD.hint.Text=tr(((HD.fst and HD.fst.lock) or (HD.pst and HD.pst.lock)) and "hdk" or "hdh")
-end
 HD.ping=function()
 local ok,p=pcall(function()
 if LP.GetNetworkPing then
@@ -340,7 +335,6 @@ HD.acc,HD.frames=0,0
 HD.val.Text="0"
 end
 HD.sync()
-HD.hup()
 end
 HD.pset=function(v)
 HD.pon=v
@@ -354,7 +348,6 @@ HD.pacc=0
 HD.pval.Text="0"
 end
 HD.sync()
-HD.hup()
 end
 HD.bind=function(win,fs)
 local st={ lock=false,moved=false,act=nil,mvd=false,tap=-1 }
@@ -388,7 +381,6 @@ st.lock=not st.lock
 fs.Color=st.lock and C.accent or C.border
 fs.Thickness=st.lock and 2 or 1
 win:SetAttribute("CMLocked",st.lock)
-HD.hup()
 else
 st.tap=now
 end
@@ -424,7 +416,6 @@ return st
 end
 HD.fst=HD.bind(HD.fw,HD.fs)
 HD.pst=HD.bind(HD.pw,HD.pws)
-HD.hup()
 local eOpen,sOpen=false,false
 local eo={ hp=true,ds=true,nm=true,tr=true,trc={} }
 local spd=false
@@ -2253,7 +2244,6 @@ HD.st.Text=HD.on and tr("on") or tr("off")
 HD.plb.Text=tr("png")
 HD.punit.Text=tr("ping")
 HD.prst.Text=HD.pon and tr("on") or tr("off")
-HD.hup()
 JC.lb.Text=tr("jmp")
 JC.cl.Text=tr("clr")
 ecl.slb.Text=tr("speed")
